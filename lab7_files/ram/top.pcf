@@ -1,0 +1,12 @@
+#Inputs 
+set_io w_enable 42
+set_io yellow_button 27
+set_io red_button 32
+set_io white_button 31
+set_io green_button 34
+
+#Outputs
+set_io yellow_led 4
+set_io red_led 3
+set_io white_led 48
+set_io green_led 45
