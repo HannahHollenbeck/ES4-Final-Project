@@ -1,5 +1,6 @@
 VCS = vcs
 VCSFLAGS = -sverilog -full64 -debug_access+all 
+
 AND_SOURCES = and2.sv and2_tb.sv 
 ADD_SOURCES = add1.sv add1_tb.sv 
 MUX_SOURCES = mux5.sv mux5_tb.sv
