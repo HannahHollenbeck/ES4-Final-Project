@@ -1,0 +1,9 @@
+set_io clk 20
+set_io rgb[5] 37
+set_io rgb[4] 31
+set_io rgb[3] 35
+set_io rgb[2] 32
+set_io rgb[1] 27
+set_io rgb[0] 26
+set_io hsync 25
+set_io vsync 23
