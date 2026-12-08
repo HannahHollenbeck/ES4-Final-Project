@@ -2,6 +2,7 @@
 module phaseX(
     input logic active, 
     input logic clk,
+    input logic reset,
     // more inputs here
     output logic success, 
     output logic mistake_trigger
@@ -10,7 +11,9 @@ module phaseX(
 logic mistake;
 
 always_comb begin
-    if (active == 1) begin
+    if (reset) begin
+        // reset logic
+    end else if (active == 1) begin
         // phase stuff
 
         // made a mistake, set mistake = 1
