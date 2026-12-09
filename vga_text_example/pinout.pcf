@@ -1,0 +1,11 @@
+set_io -pullup yes button 43
+
+
+set_io rgb[0] 37
+set_io rgb[1] 31
+set_io rgb[2] 35
+set_io rgb[3] 32
+set_io rgb[4] 27
+set_io rgb[5] 26
+set_io HSYNC 25
+set_io VSYNC 23
