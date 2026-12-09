@@ -19,6 +19,42 @@ module phase5(
     assign  cut2_correct = 8'b1101_1110;
     assign  cut3_correct = 8'b1001_1110;
     assign  cut4_correct = 8'b1001_1100;
+
+
+    /***************************** DEBOUNCING ******************************/
+    logic [7:0] wires_metastable, wires_sync, wires_use;
+    logic debouncing, debounce_read;
+    logic [16:0] debounce_count;
+    
+    always_ff @(posedge clk) begin
+        if (reset) begin
+            wires_metastable <= 8'b1111_1111;
+            wires_sync <= 8'b1111_1111;
+            wires_use <= 8'b1111_1111;
+            debounce_count <= 0;
+        end else begin 
+            wires_metastable <= wires;
+            wires_sync <= wires_metastable;
+    
+            // when the synced output doesn't equal the output we want to use
+            if (wires_sync != wires_use) begin 
+                debounce_count <= debounce_count + 1'b1;
+                // start debouncing
+    
+                // if at debounce threshhold
+                if (debounce_count == 17'b1_1111_1111_1111_1111) begin
+                    // set the wires to use to what we have
+                    // reset debouncing
+                    wires_use <= wires_sync;
+                    debounce_count <= 0;
+                end
+            end else begin
+                // in this case the synced wires equals the desired wires, early stopping
+                debounce_count <= 0;
+            end
+        end 
+    end
+    /***********************************************************************/
     
     
     always_comb begin
@@ -27,12 +63,12 @@ module phase5(
     
         if (active == 1 && reset != 1) begin
             // case: change was made
-            if (prev != wires) begin
+            if (prev != wires_use) begin
                 case (state) 
                     START: begin
-                        if (wires == cut1_correct) begin
+                        if (wires_use == cut1_correct) begin
                             nextstate = ONE_CUT;
-                        end else if (wires == start_correct) begin 
+                        end else if (wires_use == start_correct) begin 
                             nextstate = state;
                         end else begin
                             nextstate = state;
@@ -40,9 +76,9 @@ module phase5(
                         end
                     end
                     ONE_CUT: begin
-                        if (wires == cut2_correct) begin
+                        if (wires_use == cut2_correct) begin
                             nextstate = TWO_CUT;
-                        end else if (wires == cut1_correct) begin 
+                        end else if (wires_use == cut1_correct) begin 
                             nextstate = state;
                         end else begin
                             nextstate = state;
@@ -50,9 +86,9 @@ module phase5(
                         end
                     end
                     TWO_CUT: begin
-                        if (wires == cut3_correct) begin
+                        if (wires_use == cut3_correct) begin
                             nextstate = THREE_CUT;
-                        end else if (wires == cut2_correct) begin 
+                        end else if (wires_use == cut2_correct) begin 
                             nextstate = state;
                         end else begin
                             nextstate = state;
@@ -60,9 +96,9 @@ module phase5(
                         end
                     end
                     THREE_CUT: begin
-                        if (wires == cut4_correct) begin
+                        if (wires_use == cut4_correct) begin
                             nextstate = DEFUSED;
-                        end else if (wires == cut3_correct) begin 
+                        end else if (wires_use == cut3_correct) begin 
                             nextstate = state;
                         end else begin
                             nextstate = state;
@@ -82,7 +118,7 @@ module phase5(
             prev <= 8'b1111_1111;
             mistake_trigger <= 1'b0;
         end else begin
-            prev <= wires;
+            prev <= wires_use;
     
             if (mistake) begin
                 mistake_trigger <= 1'b1;
