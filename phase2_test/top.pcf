@@ -1,0 +1,29 @@
+# Inputs 
+set_io pinA1 42
+set_io pinB1 38
+
+set_io pinA2 11
+set_io pinB2 9
+
+set_io led_enable 31 
+
+set_io dig1_enable 19 
+set_io dig2_enable 43
+
+
+# Outputs
+set_io seg7[6] 4 
+set_io seg7[5] 3
+set_io seg7[4] 48
+set_io seg7[3] 45
+set_io seg7[2] 47 
+set_io seg7[1] 46 
+set_io seg7[0] 2
+
+set_io ledR1 27 
+set_io ledY1 32
+set_io ledG1 34
+
+set_io ledR2 12
+set_io ledY2 21
+set_io ledG2 13
