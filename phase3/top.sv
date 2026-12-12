@@ -31,16 +31,20 @@ module top(
 
     logic [31:0] timer = 0;
 
+    logic play_button_level = ~play_button;
+    logic input_morse_level = ~input_morse;
+    
+
     // play morse code
     logic playing;
     logic play_led;
-    play_morse u_player (.clk, .play_button(play_button), .reset, .led(play_led), .playing);
+    play_morse u_player (.clk, .play_button(play_button_level), .reset, .led(play_led), .playing);
 
     // parse morse code input
-    logic [9:0] morse_letter = '0;
+    logic [9:0] morse_letter;
     logic letter_done;
     logic word_done;
-    parse_morse_input u_parser (.clk, .button(input_morse && state == INPUT), .reset, .letter_done, .word_done);
+    parse_morse_input u_parser (.clk, .button(input_morse_level && state == INPUT), .reset, .letter_done, .word_done);
 
     // decode letter
     logic [7:0] character;
@@ -99,8 +103,8 @@ module top(
         end
     end
 
-    assign morse_led = play_led;
-    assign success = (state == DONE) && word_correct;
+    assign morse_led = active && (state == PLAY) && play_led;
+    assign success = active && word_correct;
 
     // phase controls their trigger
     always_ff @(posedge clk) begin
@@ -109,10 +113,9 @@ module top(
         end else begin
             if ((state == DONE) && !word_correct) begin
                 mistake_trigger <= 1'b1;
-            end 
-            // else begin
-            //     mistake_trigger <= 1'b0;
-            // end
+            end else begin
+                mistake_trigger <= 1'b0;
+            end
         end
     end
 
