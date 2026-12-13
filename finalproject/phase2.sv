@@ -125,7 +125,7 @@ module phase2 (
             end
             
             // made a mistake, set mistake = 1
-            mistake = 1
+            mistake = 1;
         end
     end
 

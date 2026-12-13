@@ -4,7 +4,7 @@ module phase4 (
     input  logic reset,
     input  logic data_in, // NES
     output logic latch_q, // NES Reset signal 
-    output logic clk_c
+    output logic clk_c,
     output logic [7:0] store,
     output logic [7:0] leds,
     output logic success = 1'b0,
@@ -42,7 +42,7 @@ module phase4 (
         NEScount = counter[16:9];
         latch_q = (NEScount == 8'hFF);
         clk_c = NESclk && (NEScount < 8);
-        pulse_frame = (NEScount == 9) && (counter[8:0] == 9'b000000)
+        pulse_frame = (NEScount == 9) && (counter[8:0] == 9'b000000);
     end 
 
 // -- Read to Store --
@@ -243,7 +243,7 @@ module phase4 (
                     sucess = 1'b1;
                 end
                 // ------------------ play screen, then go to top -----------------------
-                ;
+                // ;
 
                 default: gstate <= INTRO;
             endcase
