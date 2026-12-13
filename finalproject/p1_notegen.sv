@@ -1,27 +1,17 @@
-// Maps a 4-bit index (0..14) to a MIDI note number. Index 15 repeats the top note
-// instead of C, so no note is picked twice as often as the others.
+// Maps a 4-bit index (0..14) to a MIDI note number. Index 15 repeats the top note.
 module note_lut(
     input  logic [3:0] i,
     output logic [6:0] n
 );
+    // entry 0 is in the lowest 7 bits
+    localparam logic [111:0] TBL = {
+        7'd72, 7'd72, 7'd71, 7'd69, 7'd67, 7'd65, 7'd64, 7'd62,
+        7'd60, 7'd59, 7'd57, 7'd55, 7'd53, 7'd52, 7'd50, 7'd48
+    };
     always_comb begin
-        case (i)
-            4'd0:    n = 7'd48;   // C1
-            4'd1:    n = 7'd50;   // D1
-            4'd2:    n = 7'd52;   // E1
-            4'd3:    n = 7'd53;   // F1
-            4'd4:    n = 7'd55;   // G1
-            4'd5:    n = 7'd57;   // A1
-            4'd6:    n = 7'd59;   // B1
-            4'd7:    n = 7'd60;   // C2
-            4'd8:    n = 7'd62;   // D2
-            4'd9:    n = 7'd64;   // E2
-            4'd10:   n = 7'd65;   // F2
-            4'd11:   n = 7'd67;   // G2
-            4'd12:   n = 7'd69;   // A2
-            4'd13:   n = 7'd71;   // B2
-            default: n = 7'd72;   // C3 (index 14 and 15)
-        endcase
+        n = 7'd0;
+        for (int j = 0; j < 16; j++)
+            n = n | ({7{i == j}} & TBL[j*7 +: 7]);
     end
 endmodule
 
@@ -44,44 +34,28 @@ module notegen(
     logic trigger;
     assign trigger = new_note & ~new_prev;
 
-    // On trigger, snapshot the LFSR, then fill the four notes one per clock
-    // through ONE shared note_lut (instead of four parallel copies).
-    // The notes are all valid 4 clocks after the trigger.
+    // On trigger, snapshot the LFSR. Then, for 4 clocks, look up the low nibble
+    // and shift it into n4 while the notes move n4 -> n3 -> n2 -> n1.
+    // After 4 clocks n1 holds the first pick and n4 the last (same order as before).
     logic [15:0] snap = 16'h0;
-    logic [1:0]  k = 2'd0;
-    logic        loading = 1'b0;
-
-    logic [3:0] nib;
-    always_comb begin
-        case (k)
-            2'd0:    nib = snap[3:0];
-            2'd1:    nib = snap[7:4];
-            2'd2:    nib = snap[11:8];
-            default: nib = snap[15:12];
-        endcase
-    end
+    logic [3:0]  ld   = 4'b0;        // one bit per remaining pick
 
     logic [6:0] pick;
-    note_lut lut(.i(nib), .n(pick));
+    note_lut lut(.i(snap[3:0]), .n(pick));
 
     logic [6:0] n1 = 7'd60, n2 = 7'd60, n3 = 7'd60, n4 = 7'd60;
 
     always_ff @(posedge clk) begin
         if (trigger) begin
-            snap    <= r;
-            k       <= 2'd0;
-            loading <= 1'b1;
-        end else if (loading) begin
-            case (k)
-                2'd0: n1 <= pick;
-                2'd1: n2 <= pick;
-                2'd2: n3 <= pick;
-                2'd3: begin
-                    n4      <= pick;
-                    loading <= 1'b0;
-                end
-            endcase
-            k <= {k[1] ^ k[0], ~k[0]};   // +1 without an adder
+            snap <= r;
+            ld   <= 4'b1111;
+        end else if (ld[0]) begin
+            snap <= {4'd0, snap[15:4]};
+            ld   <= {1'b0, ld[3:1]};
+            n4   <= pick;
+            n3   <= n4;
+            n2   <= n3;
+            n1   <= n2;
         end
     end
 

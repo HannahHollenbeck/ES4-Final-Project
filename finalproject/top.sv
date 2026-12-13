@@ -50,17 +50,19 @@ module top(
     end
 
     logic success1;
+    logic finishgame;
 
     phase1 phase1(
         .active(active),
         .exploded(explode),
+        .finishgame(finishgame),
         .clk(clk),
         .midi_rx(midi_rx),
         .audio(audio), 
         .success(success1), 
         .mistake_trigger(trigger1));
 
-
+    assign finishgame = success1 && active;
     // phase2 phase2(
     //     .active(phase_vector[0]),
     //     .clk(clk),
