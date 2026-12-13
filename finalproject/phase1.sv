@@ -1,5 +1,6 @@
 module phase1 (
     input logic active, // when this is on, this phase is activated.
+    input logic exploded,
     input logic clk,
     input  logic midi_rx, // input from MIDI
     output logic audio, 
@@ -37,21 +38,42 @@ module phase1 (
         .note(note));
     
     // generates four random notes when phase1 is initially set to active
-    // notegen generator(
-    //     .clk(clk), 
-    //     .new_note(active), 
-    //     .note1(note1), 
-    //     .note2(note2), 
-    //     .note3(note3), 
-    //     .note4(note4));
-    
-    play_note_seq note_seq(.clk(clk), .start(seq_start), .note1(note1), .note2(note2), .note3(note3), .note4(note4), .ready(ready), .notetoplay(curr_note));
+    notegen generator(
+        .clk(clk), 
+        .new_note(active), 
+        .note1(note1), 
+        .note2(note2), 
+        .note3(note3), 
+        .note4(note4));
+
+    // // test first if it works with pre-set sequence
+    // assign note1 = 7'd60; // C2
+    // assign note2 = 7'd57; // A1
+    // assign note3 = 7'd60; // C2
+    // assign note4 = 7'd65; // F2
+
+    play_note_seq seq4 (
+        .clk(clk), .start(seq_start),
+        .seq({7'd0, note4, 7'd0, note3, 7'd0, note2, 7'd0, note1}),
+        .len(4'd7),
+        .ready(ready), .notetoplay(curr_note)      // curr_note, not notetoplay
+    );
+
+    // logic [6:0] explosion_note;
+    // logic explosion_finished;
+    // play_note_seq womp (
+    //     .clk(clk), .start(exploded),
+    //     .seq({7'd59, 7'd59, 7'd59, 7'd0, 7'd0, 7'd60, 7'd0, 7'd61, 7'd0, 7'd62}),
+    //     .len(4'd10),
+    //     .ready(explosion_finished), .notetoplay(explosion_note)
+    // );
 
 
     logic [6:0] speaker_note;
 
     always_comb begin
-        if (!active_d || finished) speaker_note = '0;       // phase off: silent
+        if (active_d && exploded) speaker_note = explosion_note;
+        else if (!active_d || finished || exploded) speaker_note = '0;       // phase off: silent
         else if (!ready)  speaker_note = curr_note; // playing back the random sequence
         else speaker_note = note;      // player's turn: play what they press
     end
@@ -64,11 +86,7 @@ module phase1 (
     ); 
     
 
-    // test first if it works with pre-set sequence
-    assign note1 = 7'd60; // C2
-    assign note2 = 7'd57; // A1
-    assign note3 = 7'd60; // C2
-    assign note4 = 7'd65; // F2
+    
 
     logic read_mistake;
     handle_notes notehandler(

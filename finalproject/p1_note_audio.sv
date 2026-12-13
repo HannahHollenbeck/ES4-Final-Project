@@ -1,8 +1,8 @@
-// this module sends which note is being played on the MIDI to the speaker.
+// Turns a MIDI note number into a square wave. note 0 (or unknown) = silence.
 module note_audio(
-    input logic clk,
-    input logic[6:0] note,
-    output logic audio
+    input  logic       clk,
+    input  logic [6:0] note,
+    output logic       audio
 );
 
     // top = (half-period in clocks) - 1, so the counter can just be compared with ==
@@ -20,6 +20,7 @@ module note_audio(
             7'd57: top = 16'd27272;  // A1
             7'd59: top = 16'd24296;  // B1
             7'd60: top = 16'd22933;  // C2
+            7'd61: top = 16'd21645;  // Db2
             7'd62: top = 16'd20430;  // D2
             7'd64: top = 16'd18201;  // E2
             7'd65: top = 16'd17180;  // F2

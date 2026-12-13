@@ -1,9 +1,9 @@
 module top(
     // input logic clk, // for counter
-    input logic reset,
+    // input logic reset,
     output logic explode,
-    output logic defused,
-    output logic mistake,
+    // output logic defused,
+    // output logic mistake,
 
     // phase 1
     input logic midi_rx, // for phase1 MIDI input
@@ -13,9 +13,9 @@ module top(
     // phase 2
 
     // phase 3
-    input logic play_morse_button,
-    input logic input_morse_button,
-    output logic morse_led
+    // input logic play_morse_button,
+    // input logic input_morse_button,
+    // output logic morse_led
 
     // phase 4
 
@@ -32,7 +32,7 @@ module top(
     logic[6:0] timer; // will be displayed on seven segment multiplexer
     logic mistake_all; // is HIGH if there's a mistake
     logic trigger1, trigger2, trigger3, trigger4, trigger5;
-    int mistake_count; 
+    logic[1:0] mistake_count; 
 
     // countdown countdown(clk, timer, outoftime); // for countdown
 
@@ -45,7 +45,7 @@ module top(
     end
     always_ff @(negedge clk) begin
         if (mistake_all) begin
-            mistake_count += 1;
+            mistake_count <= mistake_count + 1;
         end
     end
 
@@ -53,14 +53,17 @@ module top(
 
     phase1 phase1(
         .active(active),
+        .exploded(explode),
         .clk(clk),
         .midi_rx(midi_rx),
         .audio(audio), 
         .success(success1), 
         .mistake_trigger(trigger1));
 
+
     // phase2 phase2(
-    //     .active(phase_vector[0])
+    //     .active(phase_vector[0]),
+    //     .clk(clk),
     //     .mistake_trigger(trigger2)
     // ) 
     // phase3 phase3(...) // ||
@@ -69,5 +72,8 @@ module top(
 
     // exploded exploded() // maybe display BOOM and some audio SFX if we have time, then back to startphase
     // defusedbomb defusedbomb() // maybe display message then go back to startphase
-    assign explode = (mistake_count == 3);
+    assign explode = (mistake_count >= 3);
+    // assign explode = 1'b0;
+    
+    
 endmodule
