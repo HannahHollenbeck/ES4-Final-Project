@@ -45,7 +45,7 @@ module top(
     end
     always_ff @(negedge clk) begin
         if (mistake_all) begin
-            mistake_count <= mistake_count + 1;
+            mistake_count <= {mistake_count[1] ^ mistake_count[0], ~mistake_count[0]};   // +1 without an adder
         end
     end
 
@@ -72,8 +72,8 @@ module top(
 
     // exploded exploded() // maybe display BOOM and some audio SFX if we have time, then back to startphase
     // defusedbomb defusedbomb() // maybe display message then go back to startphase
-    assign explode = (mistake_count >= 3);
-    // assign explode = 1'b0;
+    assign explode = (mistake_count == 3);
+    // assign explode = 1'b1;
     
     
 endmodule

@@ -81,7 +81,7 @@ module notegen(
                     loading <= 1'b0;
                 end
             endcase
-            k <= k + 2'd1;
+            k <= {k[1] ^ k[0], ~k[0]};   // +1 without an adder
         end
     end
 

@@ -51,28 +51,46 @@ module phase1 (
     // assign note2 = 7'd57; // A1
     // assign note3 = 7'd60; // C2
     // assign note4 = 7'd65; // F2
+    
+    // A 0 B 0 C 0 D  (7 slots, 1 step each)
 
-    play_note_seq seq4 (
-        .clk(clk), .start(seq_start),
-        .seq({7'd0, note4, 7'd0, note3, 7'd0, note2, 7'd0, note1}),
-        .len(4'd7),
-        .ready(ready), .notetoplay(curr_note)      // curr_note, not notetoplay
+
+    
+    // ONE sequencer shared by the normal playback and the explosion sound.
+    // On the clock where `exploded` first goes high, start is forced low for one
+    // cycle so the sequencer drops its old sequence and loads the womp-womp.
+    logic exploded_d = 1'b0;
+    always_ff @(posedge clk) exploded_d <= exploded;
+    logic restart;
+    assign restart = exploded & ~exploded_d;
+
+    logic seq_go;
+    assign seq_go = (seq_start || exploded) && !restart;
+
+    logic [69:0] seq_bits;
+    logic [4:0]  seq_len;
+    always_comb begin
+        if (exploded) begin
+            // D Db C (rest rest) B B B  -- step 0 is the rightmost
+            seq_bits = {7'd59, 7'd59, 7'd59, 7'd0, 7'd0, 7'd60, 7'd0, 7'd61, 7'd0, 7'd62};
+            seq_len  = 5'd10;
+        end else begin
+            // note1 0 note2 0 note3 0 note4
+            seq_bits = {14'd0, 7'd0, note4, 7'd0, note3, 7'd0, note2, 7'd0, note1};
+            seq_len  = 5'd7;
+        end
+    end
+
+    play_note_seq #(.MAX_STEPS(10)) seq (
+        .clk(clk), .start(seq_go),
+        .seq(seq_bits), .len(seq_len),
+        .ready(ready), .notetoplay(curr_note)
     );
-
-    // logic [6:0] explosion_note;
-    // logic explosion_finished;
-    // play_note_seq womp (
-    //     .clk(clk), .start(exploded),
-    //     .seq({7'd59, 7'd59, 7'd59, 7'd0, 7'd0, 7'd60, 7'd0, 7'd61, 7'd0, 7'd62}),
-    //     .len(4'd10),
-    //     .ready(explosion_finished), .notetoplay(explosion_note)
-    // );
-
 
     logic [6:0] speaker_note;
 
     always_comb begin
-        if (active_d && exploded) speaker_note = explosion_note;
+        if (active_d && exploded) speaker_note = curr_note;   // womp-womp
         else if (!active_d || finished || exploded) speaker_note = '0;       // phase off: silent
         else if (!ready)  speaker_note = curr_note; // playing back the random sequence
         else speaker_note = note;      // player's turn: play what they press

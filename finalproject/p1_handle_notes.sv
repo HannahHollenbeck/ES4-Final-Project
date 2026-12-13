@@ -33,7 +33,7 @@ module handle_notes(
         end else if (!success && new_press) begin
             if (currNote == expected) begin
                 if (idx == 2'd3) success <= 1'b1;
-                else             idx     <= idx + 2'd1;
+                else             idx     <= {idx[1] ^ idx[0], ~idx[0]};   // +1 without an adder
             end else begin
                 mistake_trigger <= 1'b1;
                 idx             <= 2'd0;   // wrong note: start over
