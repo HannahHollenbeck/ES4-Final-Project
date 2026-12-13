@@ -17,7 +17,7 @@ module word_checker(
 
     logic [7:0] symbol_to_compare;
     // don't try to index past end
-    assign symbol_to_compare = (index < TARGET_LEN) ? TARGET[8*(TARGET_LEN-1-index) +: 8] : 8'h00;
+    assign symbol_to_compare = (index < TARGET_LEN) ? TARGET[8 * (TARGET_LEN - 1 - index) +: 8] : 8'h00;
 
     always_ff @(posedge clk) begin
         if (reset || clear_check) begin

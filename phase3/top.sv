@@ -9,15 +9,17 @@ module top(
     output logic mistake_trigger
 );
 
-    localparam int TIME_BETWEEN_ATTEMPTS = 48_000_000;  // 2 seconds
+    localparam int TIME_BETWEEN_ATTEMPTS = 24_000_000;  // 2 seconds
+    localparam int FLASH_LETTER_DONE_TIME = 12_000_000;  // 1 second
+
 
     logic clk;
 
-    // 24 MHz
+    // 12 MHz
     // HSOSC component -> On chip oscillator
     /* verilator lint_off PINMISSING */
     SB_HFOSC #(
-        .CLKHF_DIV("0b01")
+        .CLKHF_DIV("0b10")
     ) osc (
         .CLKHFPU(1'b1), // Power up
         .CLKHFEN(1'b1), // Enable
@@ -29,7 +31,8 @@ module top(
     statetype state = INPUT;
     statetype nextstate;
 
-    logic [31:0] timer = 0;
+    logic [31:0] restart_timer = 0;
+    logic [31:0] flash_timer = 0;
 
     logic play_button_level = ~play_button;
     logic input_morse_level = ~input_morse;
@@ -44,7 +47,7 @@ module top(
     logic [9:0] morse_letter;
     logic letter_done;
     logic word_done;
-    parse_morse_input u_parser (.clk, .button(input_morse_level && state == INPUT), .reset, .letter_done, .word_done);
+    parse_morse_input u_parser (.clk, .button(input_morse_level && state == INPUT), .reset, .morse_letter_out(morse_letter), .letter_done, .word_done);
 
     // decode letter
     logic [7:0] character;
@@ -76,7 +79,7 @@ module top(
                 end
 
                 DONE: begin
-                    if (timer == TIME_BETWEEN_ATTEMPTS - 1) nextstate = INPUT;
+                    if (restart_timer == TIME_BETWEEN_ATTEMPTS - 1 && !word_correct) nextstate = INPUT;
                 end
                 default: nextstate = INPUT;
             endcase
@@ -88,14 +91,19 @@ module top(
 
         if (reset) begin
             state <= INPUT;
-            timer <= 0;
+            restart_timer <= 0;
+            flash_timer <= 0;
         end else begin 
             state <= nextstate;
-            if (state == DONE && !(timer == TIME_BETWEEN_ATTEMPTS - 1)) begin
-                timer <= timer + 1;
+            if (state == DONE && !(restart_timer == TIME_BETWEEN_ATTEMPTS - 1)) begin
+                restart_timer <= restart_timer + 1;
             end else
-                timer <= 0;
-                
+                restart_timer <= 0;
+
+            if (letter_done && (state == INPUT)) begin
+                flash_timer <= FLASH_LETTER_DONE_TIME;
+            end else if (flash_timer != 0)
+                flash_timer <= flash_timer - 1;
             if (state != INPUT && nextstate == INPUT) begin
                 // reset the checker after playing/new attempt
                 clear_check <= 1;
@@ -103,8 +111,7 @@ module top(
         end
     end
 
-    assign morse_led = active && (state == PLAY) && play_led;
-    assign success = active && word_correct;
+    assign morse_led = active && ((state == PLAY) ? play_led : (flash_timer != 0));
 
     // phase controls their trigger
     always_ff @(posedge clk) begin
@@ -115,6 +122,12 @@ module top(
                 mistake_trigger <= 1'b1;
             end else begin
                 mistake_trigger <= 1'b0;
+            end
+
+            if ((state == DONE) && word_correct) begin
+                success = 1;
+            end else begin
+                success = 0;
             end
         end
     end

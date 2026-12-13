@@ -8,9 +8,9 @@ module parse_morse_input(
     output logic word_done
 );
 
-    localparam int CYCLES_PER_UNIT = 2_400_000; // unit = 0.1 seconds
-    localparam int DASH_UNITS = 4; // 0.4 seconds
-    localparam int END_LETTER_UNITS = 5; // 0.5 seconds
+    localparam int CYCLES_PER_UNIT = 1_200_000; // unit = 0.1 seconds
+    localparam int DASH_UNITS = 3; // 0.3 seconds
+    localparam int END_LETTER_UNITS = 5; // 0.5 second
     localparam int END_WORD_UNITS = 20; // 2 seconds
 
     logic [31:0] fast_counter = 0;
