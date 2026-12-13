@@ -45,6 +45,7 @@ module phase2 (
     end
 
     // HSOSC component -> On chip oscillator 48 MHz
+    /* verilator lint_off PINMISSING */
     SB_HFOSC #(         
         .CLKHF_DIV("0b00")
     ) osc (
@@ -52,6 +53,7 @@ module phase2 (
         .CLKHFEN(1'b1), // Enable
         .CLKHF(clk) // Clock output
     );
+        /* verilator lint_on PINMISSING */
 
     // right rotary encoder
     encoder_to_seg7 right_encoder (

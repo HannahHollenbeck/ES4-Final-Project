@@ -1,20 +1,20 @@
 module top(
-    // input logic reset,
+    input logic start,
     output logic explode,
     // output logic defused,
     // output logic mistake,
 
     // phase 1
     input logic midi_rx, // for phase1 MIDI input
-    input logic active, // temporary
-    output logic audio, // for speaker for MIDI sound and fail/success sound
+    // input logic active, // temporary
+    output logic audio // for speaker for MIDI sound and fail/success sound
     
     // phase 2
 
     // phase 3
-    input logic play_morse_button,
-    input logic input_morse_button,
-    output logic morse_led
+    // input logic play_morse_button,
+    // input logic input_morse_button,
+    // output logic morse_led
 
     // phase 4
 
@@ -23,9 +23,11 @@ module top(
 
 );
     logic clk;
+    /* verilator lint_off PINMISSING */
     SB_HFOSC #(.CLKHF_DIV("0b10")) osc (
         .CLKHFPU(1'b1), .CLKHFEN(1'b1), .CLKHF(clk)
     );
+    /* verilator lint_on PINMISSING */
 
     logic mistake_all; // is HIGH if there's a mistake
     logic trigger1, trigger2, trigger3, trigger4, trigger5;
@@ -33,14 +35,14 @@ module top(
 
     // state stuff
     typedef enum logic [7:0] {
-        START = 8'b0000_0001,
-        PHASE_1 = 8'b0000_0010,
-        PHASE_2 = 8'b0000_0100,
-        PHASE_3 = 8'b0000_1000,
-        PHASE_4 = 8'b0001_0000,
-        PHASE_5 = 8'b0010_0000,
-        EXPLODED = 8'b0100_0000,
-        DEFUSED = 8'b1000_0000,
+        START    = 8'b0000_0001, 
+        PHASE_1  = 8'b0000_0010, 
+        PHASE_2  = 8'b0000_0100, 
+        PHASE_3  = 8'b0000_1000, 
+        PHASE_4  = 8'b0001_0000, 
+        PHASE_5  = 8'b0010_0000, 
+        EXPLODED = 8'b0100_0000, 
+        DEFUSED  = 8'b1000_0000
     } state_t;
 
 
@@ -50,36 +52,62 @@ module top(
         nextstate = state;
         case (state)
             START: begin 
-                if (start_button) begin
+                if (start) begin
                     nextstate = PHASE_1;
                 end
             end
             PHASE_1: begin 
                 if (success1) begin
-                    nextstate = PHASE_2;
+                    nextstate = DEFUSED;
                 end else if (explode) begin
                     nextstate = EXPLODED;
                 end
             end
-            PHASE_2: begin 
-                if (success2) begin
-                    nextstate = PHASE_3;
-                end else if (explode) begin
-                    nextstate = EXPLODED;
-                end
+            // PHASE_2: begin 
+            //     if (success2) begin
+            //         nextstate = PHASE_3;
+            //     end else if (explode) begin
+            //         nextstate = EXPLODED;
+            //     end
+            // end
+            // PHASE_3: begin 
+            //     if (success3) begin
+            //         nextstate = PHASE_4;
+            //     end else if (explode) begin
+            //         nextstate = EXPLODED;
+            //     end
+            // end
+            // PHASE_4: begin 
+            //     if (success4) begin
+            //         nextstate = PHASE_5;
+            //     end else if (explode) begin
+            //         nextstate = EXPLODED;
+            //     end
+            // end
+            // PHASE_5: begin
+            //     if (success5) begin
+            //         nextstate = DEFUSED;
+            //     end else if (exsplode) begin
+            //         nextstate = EXPLODED;
+            //     end
+            //  end
+            EXPLODED: begin 
+               if (start) begin
+                    nextstate = START;
+               end
             end
-            PHASE_3: begin 
-                if (success3) begin
-                    nextstate = PHASE_3;
-                end else if (explode) begin
-                    nextstate = EXPLODED;
-                end
+            DEFUSED: begin 
+                if (start) nextstate = START;
             end
-            PHASE_4: begin end
-            PHASE_5: begin end
-            EXPLODED: begin end
-            DEFUSED: begin end
+            default: nextstate = START;
         endcase
+    end
+
+    always_ff @(posedge clk) begin
+        if (start)
+            state <= START;
+        else
+            state <= nextstate;
     end
 
     // keeps track of mistake count
@@ -96,16 +124,16 @@ module top(
     logic finishgame;
 
     phase1 phase1(
-        .active(active),
-        .exploded(explode),
-        .finishgame(finishgame),
+        .active(state == PHASE_1),
+        .exploded(state == EXPLODED),
+        .finishgame(state == DEFUSED),
         .clk(clk),
         .midi_rx(midi_rx),
         .audio(audio), 
         .success(success1), 
         .mistake_trigger(trigger1));
 
-    assign finishgame = success1 && active;
+    // assign finishgame = success1 && state == PHASE_1;
     // phase2 phase2(
     //     .active(phase_vector[0]),
     //     .clk(clk),
