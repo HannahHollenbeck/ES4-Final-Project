@@ -19,10 +19,12 @@ module phase2 (
     output logic success, 
     output logic mistake_trigger
 ); 
+    // for bomb 
     logic mistake;
 
-    ogic [3:0] secret1 = 4'd5;
-    logic [3:0] secret2 = 4'd3;
+    // for phase 2, specifically 
+    logic [3:0] secret1 = 4'd5; // change if needed
+    logic [3:0] secret2 = 4'd3; // change if needed
     
     logic clk; 
     logic [3:0] digit1, digit2; 
@@ -97,8 +99,13 @@ module phase2 (
     end
 
     always_comb begin
+        // reset logic
         if (reset) begin
-            // reset logic
+            {ledR1, ledY1, ledG1} = 3'b000; 
+            {ledR2, ledY2, ledG2} = 3'b000; 
+            mistake_trigger <= 1'b0;
+        
+        // active logic
         end else if (active == 1) begin
             if (ledEnablePressed) begin   
                 case (digit1) 
