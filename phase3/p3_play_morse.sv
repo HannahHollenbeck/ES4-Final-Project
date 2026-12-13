@@ -7,7 +7,7 @@ module play_morse(
     output logic led
 );
 
-    localparam int CYCLES_PER_UNIT = 2_400_000; // unit = 0.2 seconds
+    localparam int CYCLES_PER_UNIT = 4_800_000; // unit = 0.2 seconds
     localparam int ADDR_WIDTH = 7; 
     localparam int N_WORDS = 65;
 
@@ -35,7 +35,7 @@ module play_morse(
     logic [ADDR_WIDTH - 1:0] address_counter = 0;
     logic rom_data;
 
-    ROM u_rom (.clk, .addr(address_counter), .data(rom_data));
+    morse_ROM u_rom (.clk, .addr(address_counter), .data(rom_data));
 
     always_ff @(posedge clk) begin
         if (reset) begin
