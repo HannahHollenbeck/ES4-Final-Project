@@ -40,18 +40,18 @@ module phase1 (
         .note(note));
     
     // generates four random notes when phase1 is initially set to active
-    notegen generator(
-        .clk(clk), 
-        .new_note(active), 
-        .note1(note1), 
-        .note2(note2), 
-        .note3(note3), 
-        .note4(note4));
+    // notegen generator(
+    //     .clk(clk), 
+    //     .new_note(active), 
+    //     .note1(note1), 
+    //     .note2(note2), 
+    //     .note3(note3), 
+    //     .note4(note4));
 
-    // assign note1 = 7'd60; // C2
-    // assign note2 = 7'd57; // A1
-    // assign note3 = 7'd60; // C2
-    // assign note4 = 7'd65; // F2
+    assign note1 = 7'd60; // C2
+    assign note2 = 7'd57; // A1
+    assign note3 = 7'd60; // C2
+    assign note4 = 7'd65; // F2
 
     // ONE sequencer shared by normal playback, the explosion sound, and the success jingle.
     // On the clock where `exploded` or `finishgame` first goes high, start is forced low
