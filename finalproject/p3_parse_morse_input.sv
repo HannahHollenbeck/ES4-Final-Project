@@ -90,7 +90,17 @@ module parse_morse_input(
                 if (index < 5) begin
                     // dot -> 01, dash -> 10
                     // if button has been held done long enough for a dash, use dash. otherwise dot
-                    morse_data[(4 - index) * 2 +: 2] <= (last_input_counter >= DASH_UNITS) ? 2'b10 : 2'b01;
+                    logic [1:0] sym;
+                    sym = (last_input_counter >= DASH_UNITS) ? 2'b10 : 2'b01;
+                    // inside `if (index < 5)`:
+                    case (index)
+                        3'd0: morse_data[9:8] <= sym;
+                        3'd1: morse_data[7:6] <= sym;
+                        3'd2: morse_data[5:4] <= sym;
+                        3'd3: morse_data[3:2] <= sym;
+                        3'd4: morse_data[1:0] <= sym;
+                        default: ;
+                    endcase
                     index <= index + 1;
                 end else begin
                     // if character has more than 5 dots/dashes, overflow

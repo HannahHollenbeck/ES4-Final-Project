@@ -8,7 +8,6 @@ module top(
     input logic midi_rx, // for phase1 MIDI input
     // input logic active, // temporary
     output logic audio, // for speaker for MIDI sound and fail/success sound
-    output logic state_LED,
     
     // phase 2
 
@@ -59,7 +58,7 @@ module top(
             end
             PHASE_1: begin 
                 if (success1) begin
-                    nextstate = PHASE_3;
+                    nextstate = DEFUSED;
                 end else if (explode) begin
                     nextstate = EXPLODED;
                 end
@@ -135,10 +134,11 @@ module top(
         .mistake_trigger(trigger1));
     
     phase3 phase3(
+        .clk(clk),
         .active(state == PHASE_3),
-        .reset(state == INPUT),
-        .play_button(play_morse_button),
-        .input_morse(input_morse_button),
+        .reset('0),
+        .play_button(~play_morse_button),
+        .input_morse(~input_morse_button),
         .morse_led(morse_led),
         .success(success3),
         .mistake_trigger(trigger3)
