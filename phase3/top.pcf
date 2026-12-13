@@ -1,0 +1,12 @@
+# Inputs
+
+set_io active 9
+set_io reset 11
+set_io -pullup yes play_button 47
+set_io -pullup yes input_morse 45
+
+# Outputs
+
+set_io morse_led 28
+set_io success 42
+set_io mistake_trigger 2
