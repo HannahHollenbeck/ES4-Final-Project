@@ -1,21 +1,14 @@
 module phase1 (
     input logic active, // when this is on, this phase is activated.
-    // input logic clk,
+    input logic clk,
     input  logic midi_rx, // input from MIDI
     output logic audio, 
-    // output logic[1:0] leds, // led[1] for INCORRECT (red), led[0] for CORRECT (green)
     output logic success,
-    output logic mistake_trigger,
-    output logic show_mistake = 1'b0
+    output logic mistake_trigger
 );
-    logic clk;
-    SB_HFOSC #(.CLKHF_DIV("0b10")) osc (
-        .CLKHFPU(1'b1), .CLKHFEN(1'b1), .CLKHF(clk)
-    );
+    
 
-        // wait DELAY clock cycles after `active` rises before starting the phase
-
-    logic        active_d = 1'b0;
+    logic active_d = 1'b0;
     always_ff @(posedge clk) active_d <= active;
 
     // `active` delayed 5 clocks so the generator has finished filling its 4 notes
@@ -28,10 +21,7 @@ module phase1 (
     logic [7:0] b;
     logic v;
     logic [6:0] note, note1, note2, note3, note4, curr_note;
-    logic success;
-    logic ready; // when the player's inputs will be read
-    // logic switch;
-
+    logic ready; 
     
     //reads in rx from midi
     midi_uart_rx rx_inst (
@@ -61,9 +51,9 @@ module phase1 (
     logic [6:0] speaker_note;
 
     always_comb begin
-        if (!active_d)      speaker_note = '0;       // phase off: silent
+        if (!active_d || finished) speaker_note = '0;       // phase off: silent
         else if (!ready)  speaker_note = curr_note; // playing back the random sequence
-        else              speaker_note = note;      // player's turn: play what they press
+        else speaker_note = note;      // player's turn: play what they press
     end
 
 
@@ -92,15 +82,14 @@ module phase1 (
         .success(success), // if all notes are played correctly, success == 1
         .mistake_trigger(read_mistake)); // lets top know a mistake has occurred.
     assign mistake_trigger = read_mistake && ready;
-    // hold show_mistake high for ~2^20 clocks after each mistake pulse
-    logic [20:0] curr = '0;
+
+    // When this ends the last note stops playing no matter what and no input from MIDI is read.
+    logic [21:0] curr = '0;
+    logic finished = 1'b0;
     always_ff @(posedge clk) begin
-        if (mistake_trigger) begin
-            show_mistake <= 1'b1;
-            curr         <= '0;
-        end else if (show_mistake) begin
-            if (curr[20]) show_mistake <= 1'b0;
-            else          curr <= curr + 21'd1;
+        if (success) begin
+            if (curr[21]) finished <= 1'b1;
+            curr <= curr + 1'b1;
         end
     end
 
