@@ -146,6 +146,18 @@ module top(
         .mistake_trigger(trigger3)
     );
 
+    assign mistake_trigger = mistake_all;
+    // hold show_mistake high for ~2^20 clocks after each mistake pulse
+    logic [20:0] curr = '0;
+    always_ff @(posedge clk) begin
+        if (mistake_trigger) begin
+            show_mistake <= 1'b1;
+            curr         <= '0;
+        end else if (show_mistake) begin
+            if (curr[20]) show_mistake <= 1'b0;
+            else          curr <= curr + 21'd1;
+        end
+    end
     // assign finishgame = success1 && state == PHASE_1;
     // phase2 phase2(
     //     .active(phase_vector[0]),
