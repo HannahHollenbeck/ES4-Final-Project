@@ -9,7 +9,7 @@ module top(
     output logic mistake_trigger
 );
 
-    localparam int TIME_BETWEEN_ATTEMPTS = 24_000_000;  // 2 seconds
+    localparam int TIME_BETWEEN_ATTEMPTS = 12_000_000;  // 1 seconds
     localparam int FLASH_LETTER_DONE_TIME = 12_000_000;  // 1 second
 
 

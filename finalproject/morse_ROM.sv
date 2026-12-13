@@ -1,4 +1,4 @@
-module ROM (
+module morse_ROM (
   input logic clk,
   input logic [6:0] addr,
   output logic data
