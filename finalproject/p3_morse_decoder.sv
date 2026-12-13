@@ -1,6 +1,6 @@
 module morse_decoder(
     input logic [9:0] morse_data,
-    output logic [7:0] character
+    output logic [7:0] character,
 );
 
     always_comb begin

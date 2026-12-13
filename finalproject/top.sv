@@ -58,7 +58,7 @@ module top(
             end
             PHASE_1: begin 
                 if (success1) begin
-                    nextstate = DEFUSED;
+                    nextstate = PHASE_3;
                 end else if (explode) begin
                     nextstate = EXPLODED;
                 end
@@ -123,6 +123,8 @@ module top(
     logic success1;
     logic success3;
 
+    
+
     phase1 phase1(
         .active(state == PHASE_1),
         .exploded(state == EXPLODED),
@@ -137,8 +139,8 @@ module top(
         .clk(clk),
         .active(state == PHASE_3),
         .reset('0),
-        .play_button(~play_morse_button),
-        .input_morse(~input_morse_button),
+        .play_button(play_morse_button),
+        .input_morse(input_morse_button),
         .morse_led(morse_led),
         .success(success3),
         .mistake_trigger(trigger3)
@@ -155,7 +157,6 @@ module top(
     // phase5 phase5(...) // ||
 
     assign explode = (mistake_count == 3);
-    assign state_LED = (state == START);
     
     // always_ff @(posedge clk) begin
     //     case(phase_vector)

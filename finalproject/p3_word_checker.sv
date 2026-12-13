@@ -11,21 +11,13 @@ module word_checker(
     localparam int TARGET_LEN = 5;
     localparam logic [8 * TARGET_LEN - 1:0] TARGET = "MARCO";
 
+    logic [31:0] index = 0;
     logic mismatch = 0;
     logic char_correct;
 
-    logic [2:0] index = 0;
     logic [7:0] symbol_to_compare;
-    always_comb begin
-        case (index)
-            3'd0: symbol_to_compare = "M";
-            3'd1: symbol_to_compare = "A";
-            3'd2: symbol_to_compare = "R";
-            3'd3: symbol_to_compare = "C";
-            3'd4: symbol_to_compare = "O";
-            default: symbol_to_compare = 8'h00;
-        endcase
-    end
+    // don't try to index past end
+    assign symbol_to_compare = (index < TARGET_LEN) ? TARGET[8 * (TARGET_LEN - 1 - index) +: 8] : 8'h00;
 
     always_ff @(posedge clk) begin
         if (reset || clear_check) begin
