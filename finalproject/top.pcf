@@ -2,3 +2,7 @@ set_io midi_rx  2
 set_io audio 38
 set_io start 28
 set_io explode 46
+
+set_io morse_led 26
+set_io play_morse_button 32
+set_io input_morse_button 35

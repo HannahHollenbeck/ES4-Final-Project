@@ -7,14 +7,15 @@ module top(
     // phase 1
     input logic midi_rx, // for phase1 MIDI input
     // input logic active, // temporary
-    output logic audio // for speaker for MIDI sound and fail/success sound
+    output logic audio, // for speaker for MIDI sound and fail/success sound
+    output logic state_LED,
     
     // phase 2
 
     // phase 3
-    // input logic play_morse_button,
-    // input logic input_morse_button,
-    // output logic morse_led
+    input logic play_morse_button,
+    input logic input_morse_button,
+    output logic morse_led
 
     // phase 4
 
@@ -58,7 +59,7 @@ module top(
             end
             PHASE_1: begin 
                 if (success1) begin
-                    nextstate = DEFUSED;
+                    nextstate = PHASE_3;
                 end else if (explode) begin
                     nextstate = EXPLODED;
                 end
@@ -70,13 +71,13 @@ module top(
             //         nextstate = EXPLODED;
             //     end
             // end
-            // PHASE_3: begin 
-            //     if (success3) begin
-            //         nextstate = PHASE_4;
-            //     end else if (explode) begin
-            //         nextstate = EXPLODED;
-            //     end
-            // end
+            PHASE_3: begin 
+                if (success3) begin
+                    nextstate = DEFUSED;
+                end else if (explode) begin
+                    nextstate = EXPLODED;
+                end
+            end
             // PHASE_4: begin 
             //     if (success4) begin
             //         nextstate = PHASE_5;
@@ -104,15 +105,15 @@ module top(
     end
 
     always_ff @(posedge clk) begin
-        if (start)
-            state <= START;
-        else
-            state <= nextstate;
+        // if (start)
+        //     state <= START;
+        // else
+        state <= nextstate;
     end
 
     // keeps track of mistake count
     always_comb begin
-        mistake_all = trigger1; // || trigger2 || trigger3... etc
+        mistake_all = trigger1 || trigger3; // || trigger2 || trigger3... etc
     end
     always_ff @(negedge clk) begin
         if (mistake_all) begin
@@ -121,7 +122,7 @@ module top(
     end
 
     logic success1;
-    logic finishgame;
+    logic success3;
 
     phase1 phase1(
         .active(state == PHASE_1),
@@ -132,6 +133,16 @@ module top(
         .audio(audio), 
         .success(success1), 
         .mistake_trigger(trigger1));
+    
+    phase3 phase3(
+        .active(state == PHASE_3),
+        .reset(state == INPUT),
+        .play_button(play_morse_button),
+        .input_morse(input_morse_button),
+        .morse_led(morse_led),
+        .success(success3),
+        .mistake_trigger(trigger3)
+    );
 
     // assign finishgame = success1 && state == PHASE_1;
     // phase2 phase2(
@@ -144,6 +155,7 @@ module top(
     // phase5 phase5(...) // ||
 
     assign explode = (mistake_count == 3);
+    assign state_LED = (state == START);
     
     // always_ff @(posedge clk) begin
     //     case(phase_vector)
