@@ -28,6 +28,9 @@ module top (
     assign dig1_enable = ~counter[BIT];
     assign dig2_enable =  counter[BIT];
 
+    logic ledEnablePressed;
+    assign ledEnablePressed = ~led_enable;
+
     // counter
     always_ff @(posedge clk) begin
         counter <= counter + 1;
@@ -45,7 +48,6 @@ module top (
     // right rotary encoder
     encoder_to_seg7 right_encoder (
         .clk(clk),
-        .enable(enable),
         .pinA(pinA1), 
         .pinB(pinB1), 
         .digit(digit1),
@@ -55,7 +57,6 @@ module top (
     // left rotary encoder
     encoder_to_seg7 left_encoder (
         .clk(clk),
-        .enable(enable),
         .pinA(pinA2), 
         .pinB(pinB2), 
         .digit(digit2),
@@ -71,24 +72,23 @@ module top (
     );
 
     always_comb begin 
-        if (led_enable) begin   // button pressed 
-
-            {ledR1, ledY1, ledG1} = 3'b111; 
-            {ledR2, ledY2, ledG2} = 3'b111; 
-
-        end else begin          // button not pressed
-            
+        if (ledEnablePressed) begin   
             case (digit1) 
-                secret1: {ledR1, ledY1, ledG1} = 3'b110; 
-                secret2: {ledR1, ledY1, ledG1} = 3'b101; 
-                default: {ledR1, ledY1, ledG1} = 3'b011; 
+                secret1: {ledR1, ledY1, ledG1} = 3'b001; 
+                secret2: {ledR1, ledY1, ledG1} = 3'b010; 
+                default: {ledR1, ledY1, ledG1} = 3'b100; 
             endcase
 
             case (digit2) 
-                secret2: {ledR2, ledY2, ledG2} = 3'b110; 
-                secret1: {ledR2, ledY2, ledG2} = 3'b101; 
-                default: {ledR2, ledY2, ledG2} = 3'b011; 
+                secret2: {ledR2, ledY2, ledG2} = 3'b001; 
+                secret1: {ledR2, ledY2, ledG2} = 3'b010; 
+                default: {ledR2, ledY2, ledG2} = 3'b100; 
             endcase
+
+        end else begin          
+            
+            {ledR1, ledY1, ledG1} = 3'b000; 
+            {ledR2, ledY2, ledG2} = 3'b000; 
 
         end
     end

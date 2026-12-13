@@ -21,7 +21,7 @@ module phase2 (
 ); 
     logic mistake;
 
-    logic [3:0] secret1 = 4'd5;
+    ogic [3:0] secret1 = 4'd5;
     logic [3:0] secret2 = 4'd3;
     
     logic clk; 
@@ -34,15 +34,26 @@ module phase2 (
     assign dig1_enable = ~counter[BIT];
     assign dig2_enable =  counter[BIT];
 
+    logic ledEnablePressed;
+    assign ledEnablePressed = ~led_enable;
+
     // counter
     always_ff @(posedge clk) begin
         counter <= counter + 1;
     end
 
+    // HSOSC component -> On chip oscillator 48 MHz
+    SB_HFOSC #(         
+        .CLKHF_DIV("0b00")
+    ) osc (
+        .CLKHFPU(1'b1), // Power up
+        .CLKHFEN(1'b1), // Enable
+        .CLKHF(clk) // Clock output
+    );
+
     // right rotary encoder
     encoder_to_seg7 right_encoder (
         .clk(clk),
-        .enable(enable),
         .pinA(pinA1), 
         .pinB(pinB1), 
         .digit(digit1),
@@ -52,7 +63,6 @@ module phase2 (
     // left rotary encoder
     encoder_to_seg7 left_encoder (
         .clk(clk),
-        .enable(enable),
         .pinA(pinA2), 
         .pinB(pinB2), 
         .digit(digit2),
@@ -67,27 +77,46 @@ module phase2 (
         .out(seg7)
     );
 
+    always_comb begin 
+        if (ledEnablePressed) begin   
+            case (digit1) 
+                secret1: {ledR1, ledY1, ledG1} = 3'b001; 
+                secret2: {ledR1, ledY1, ledG1} = 3'b010; 
+                default: {ledR1, ledY1, ledG1} = 3'b100; 
+            endcase
+
+            case (digit2) 
+                secret2: {ledR2, ledY2, ledG2} = 3'b001; 
+                secret1: {ledR2, ledY2, ledG2} = 3'b010; 
+                default: {ledR2, ledY2, ledG2} = 3'b100; 
+            endcase
+        end else begin          
+            {ledR1, ledY1, ledG1} = 3'b000; 
+            {ledR2, ledY2, ledG2} = 3'b000; 
+        end
+    end
+
     always_comb begin
         if (reset) begin
             // reset logic
         end else if (active == 1) begin
-            if (led_enable) begin   // button pressed 
-                {ledR1, ledY1, ledG1} = 3'b111; 
-                {ledR2, ledY2, ledG2} = 3'b111; 
-            end else begin          // button not pressed
+            if (ledEnablePressed) begin   
                 case (digit1) 
-                    secret1: {ledR1, ledY1, ledG1} = 3'b110; 
-                    secret2: {ledR1, ledY1, ledG1} = 3'b101; 
-                    default: {ledR1, ledY1, ledG1} = 3'b011; 
+                    secret1: {ledR1, ledY1, ledG1} = 3'b001; 
+                    secret2: {ledR1, ledY1, ledG1} = 3'b010; 
+                    default: {ledR1, ledY1, ledG1} = 3'b100; 
                 endcase
 
                 case (digit2) 
-                    secret2: {ledR2, ledY2, ledG2} = 3'b110; 
-                    secret1: {ledR2, ledY2, ledG2} = 3'b101; 
-                    default: {ledR2, ledY2, ledG2} = 3'b011; 
+                    secret2: {ledR2, ledY2, ledG2} = 3'b001; 
+                    secret1: {ledR2, ledY2, ledG2} = 3'b010; 
+                    default: {ledR2, ledY2, ledG2} = 3'b100; 
                 endcase
+            end else begin          
+                {ledR1, ledY1, ledG1} = 3'b000; 
+                {ledR2, ledY2, ledG2} = 3'b000; 
             end
-
+            
             // made a mistake, set mistake = 1
             mistake = 1
         end

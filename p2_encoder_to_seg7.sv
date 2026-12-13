@@ -1,12 +1,11 @@
 module encoder_to_seg7 (
     input  logic       clk,
-    input  logic       enable,
     input  logic       pinA,
     input  logic       pinB,
     output logic [3:0] digit, 
     output logic [6:0] seg7
 );
-    logic [4:0] digit_ext = 4'd0;   // extended digit
+    logic [4:0] digit_ext = 5'd0;   // extended digit
 
     // 2-FF synchronizers for the asynchronous encoder pins
     logic [1:0] a_sync, b_sync;
@@ -32,16 +31,6 @@ module encoder_to_seg7 (
                 
             end
         end
-
-        // if (!enable) begin 
-        //     if (digit == 4'd7) begin 
-        //         {ledR, ledY} <= 2'b10;
-        //     end else begin 
-        //         {ledR, ledY} <= 2'b01; 
-        //     end
-        // end else begin 
-        //     {ledR, ledY} <= 2'b00; 
-        // end
     end
 
     always_comb begin 
