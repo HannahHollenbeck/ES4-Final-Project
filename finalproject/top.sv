@@ -1,10 +1,27 @@
 module top(
     // input logic clk, // for counter
+    input logic reset,
+    output logic explode,
+    output logic defused,
+    output logic mistake,
+
+    // phase 1
     input logic midi_rx, // for phase1 MIDI input
     input logic active, // temporary
-    output logic audio // for speaker for MIDI sound and fail/success sound
-    // add more inputs here
-    // add more outputs here
+    output logic audio, // for speaker for MIDI sound and fail/success sound
+    
+    // phase 2
+
+    // phase 3
+    input logic play_morse_button,
+    input logic input_morse_button,
+    output logic morse_led
+
+    // phase 4
+
+    // phase 5
+
+
 );
     logic clk;
     SB_HFOSC #(.CLKHF_DIV("0b10")) osc (
@@ -52,5 +69,5 @@ module top(
 
     // exploded exploded() // maybe display BOOM and some audio SFX if we have time, then back to startphase
     // defusedbomb defusedbomb() // maybe display message then go back to startphase
-    
+    assign explode = (mistake_count == 3);
 endmodule
