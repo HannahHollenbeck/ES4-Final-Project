@@ -7,7 +7,7 @@ module play_morse(
     output logic led
 );
 
-    localparam int CYCLES_PER_UNIT = 2_400_000; // unit = 0.2 seconds
+    localparam int CYCLES_PER_UNIT = 3_600_000; // unit = 0.2 seconds
     localparam int ADDR_WIDTH = 7; 
     localparam int N_WORDS = 65;
 

@@ -11,7 +11,7 @@ module phase3(
 );
 
     localparam int TIME_BETWEEN_ATTEMPTS = 12_000_000;  // 1 seconds
-    localparam int FLASH_LETTER_DONE_TIME = 12_000_000;  // 1 second
+    localparam int FLASH_LETTER_DONE_TIME = 24_000_000;  // 1 second
 
     typedef enum logic [1:0] {INPUT, PLAY, DONE} statetype;
     statetype state = PLAY;
@@ -67,7 +67,7 @@ module phase3(
                 DONE: begin
                     if (restart_timer == TIME_BETWEEN_ATTEMPTS - 1 && !word_correct) nextstate = INPUT;
                 end
-                default: nextstate = INPUT;
+                default: nextstate = PLAY;
             endcase
         end
     end

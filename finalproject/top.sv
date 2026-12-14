@@ -218,9 +218,9 @@ module top(
     // phase4 phase4(...) // ||
     // phase5 phase5(...) // ||
 
-    assign explode = (mistake_count == 3);
-    assign phase1_led = (state == PHASE_1);
-    assign phase3_led = (state == PHASE_3); 
+    assign explode = (mistake_count == 5);
+    assign phase1_led = (state == PHASE_3);
+    assign phase3_led = (state == PHASE_5); 
     assign defused_led = (start_use);
 
     // always_ff @(posedge clk) begin
