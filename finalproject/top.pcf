@@ -4,5 +4,10 @@ set_io start 28
 set_io explode 46
 
 set_io morse_led 26
-set_io play_morse_button 32
-set_io input_morse_button 35
+set_io -pullup yes play_morse_button 32
+set_io -pullup yes input_morse_button 35
+
+set_io show_mistake 12
+set_io phase1_led 6
+set_io phase3_led 9
+set_io defused_led 11

@@ -14,11 +14,17 @@ module top(
     // phase 3
     input logic play_morse_button,
     input logic input_morse_button,
-    output logic morse_led
+    output logic morse_led,
+
+    output logic show_mistake,
+    output logic phase1_led,
+    output logic phase3_led,
+    output logic defused_led
 
     // phase 4
 
     // phase 5
+
 
 
 );
@@ -28,6 +34,42 @@ module top(
         .CLKHFPU(1'b1), .CLKHFEN(1'b1), .CLKHF(clk)
     );
     /* verilator lint_on PINMISSING */
+
+    /***************************** DEBOUNCING ******************************/
+    logic [7:0] start_metastable, start_sync, start_use;
+    logic debouncing, debounce_read;
+    logic [16:0] debounce_count;
+    
+    always_ff @(posedge clk) begin
+        // if (reset) begin
+        //     start_metastable <= 8'b1111_1111;
+        //     start_sync <= 8'b1111_1111;
+        //     start_use <= 8'b1111_1111;
+        //     debounce_count <= 0;
+        // end else 
+        begin 
+            start_metastable <= start;
+            start_sync <= start_metastable;
+    
+            // when the synced output doesn't equal the output we want to use
+            if (start_sync != start_use) begin 
+                debounce_count <= debounce_count + 1'b1;
+                // start debouncing
+    
+                // if at debounce threshhold
+                if (debounce_count == 17'b1_1111_1111_1111_1111) begin
+                    // set the wires to use to what we have
+                    // reset debouncing
+                    start_use <= start_sync;
+                    debounce_count <= 0;
+                end
+            end else begin
+                // in this case the synced wires equals the desired wires, early stopping
+                debounce_count <= 0;
+            end
+        end 
+    end
+    /***********************************************************************/
 
     logic mistake_all; // is HIGH if there's a mistake
     logic trigger1, trigger2, trigger3, trigger4, trigger5;
@@ -52,7 +94,7 @@ module top(
         nextstate = state;
         case (state)
             START: begin 
-                if (start) begin
+                if (start_use) begin
                     nextstate = PHASE_1;
                 end
             end
@@ -92,21 +134,18 @@ module top(
             //     end
             //  end
             EXPLODED: begin 
-               if (start) begin
+               if (start_use) begin
                     nextstate = START;
                end
             end
             DEFUSED: begin 
-                if (start) nextstate = START;
+                if (start_use) nextstate = START;
             end
             default: nextstate = START;
         endcase
     end
 
     always_ff @(posedge clk) begin
-        // if (start)
-        //     state <= START;
-        // else
         state <= nextstate;
     end
 
@@ -117,6 +156,8 @@ module top(
     always_ff @(negedge clk) begin
         if (mistake_all) begin
             mistake_count <= {mistake_count[1] ^ mistake_count[0], ~mistake_count[0]};   // +1 without an adder
+        end else if (start_use) begin
+            mistake_count = '0;
         end
     end
 
@@ -138,7 +179,7 @@ module top(
     phase3 phase3(
         .clk(clk),
         .active(state == PHASE_3),
-        .reset('0),
+        .reset(start_use),
         .play_button(play_morse_button),
         .input_morse(input_morse_button),
         .morse_led(morse_led),
@@ -169,7 +210,10 @@ module top(
     // phase5 phase5(...) // ||
 
     assign explode = (mistake_count == 3);
-    
+    assign phase1_led = (state == PHASE_1);
+    assign phase3_led = (state == PHASE_3); 
+    assign defused_led = (start_use);
+
     // always_ff @(posedge clk) begin
     //     case(phase_vector)
     //         4'h0 :  // waiting until start is activated.
