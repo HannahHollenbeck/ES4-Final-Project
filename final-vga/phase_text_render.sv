@@ -9,6 +9,50 @@ module phase_text_render (
     input  logic clk,
     output logic [5:0] rgb
 );
+
+    // ******************************************
+    // VARIABLES FOR ROTARY ENCODER
+    // ******************************************
+    logic ledR1;
+    logic ledY1;
+    logic ledG1; 
+    logic ledR2;
+    logic ledY2;
+    logic ledG2;
+
+    logic [3:0] secret1 = 4'd1; // range from 1-9
+    logic [3:0] secret2 = 4'd8; // range from 1-9
+    
+    logic [3:0] digit1, digit2; 
+    logic [7:0] letter1, letter2; 
+    logic [7:0] all_dig1 [0:5];
+    logic [7:0] all_dig2 [0:5];
+
+    initial begin
+        for (int i = 0; i < 6; i++) begin 
+            all_dig1[i] = "x"; 
+            all_dig2[i] = "x"; 
+        end
+    end
+
+    logic [25:0] counter = 0;
+    integer BIT = 20;
+
+    logic btn_pressed;
+    assign btn_pressed = ~button;
+
+    // typedef enum logic [1:0] {ATTEMPT, DEFUSED, FAILED} statetype; 
+    // statetype state, nextstate;
+    logic [3:0] attempt_no = 0; 
+    logic [3:0] phase_no = 0; 
+
+    // logic phase_switch = 1'b0; // for testing
+    logic phase_2_success;
+    assign phase_2_success = (digit1 == secret1) && (digit2 == secret2);
+
+    // text lookup pipeline - stage 2
+    logic [5:0] col1_now, col2_now;
+
     // ******************************************
     // VARIABLES FOR VGA
     // ******************************************
@@ -50,49 +94,6 @@ module phase_text_render (
     // localparam L2_IDX_5 = 13 * COLS + 3; 
     // localparam L1_IDX_6 = 15 * COLS + 2; // attempt 6
     // localparam L2_IDX_6 = 15 * COLS + 3; 
-
-    // ******************************************
-    // VARIABLES FOR ROTARY ENCODER
-    // ******************************************
-    logic ledR1;
-    logic ledY1;
-    logic ledG1; 
-    logic ledR2;
-    logic ledY2;
-    logic ledG2;
-
-    logic [3:0] secret1 = 4'd5;
-    logic [3:0] secret2 = 4'd3;
-    
-    logic [3:0] digit1, digit2; 
-    logic [7:0] letter1, letter2; 
-    logic [7:0] all_dig1 [0:5];
-    logic [7:0] all_dig2 [0:5];
-
-    initial begin
-        for (int i = 0; i < 6; i++) begin 
-            all_dig1[i] = "x"; 
-            all_dig2[i] = "x"; 
-        end
-    end
-
-    logic [25:0] counter = 0;
-    integer BIT = 20;
-
-    logic btn_pressed;
-    assign btn_pressed = ~button;
-
-    // typedef enum logic [1:0] {ATTEMPT, DEFUSED, FAILED} statetype; 
-    // statetype state, nextstate;
-    logic [3:0] attempt_no = 0; 
-    logic [3:0] phase_no = 0; 
-
-    // logic phase_switch = 1'b0; // for testing
-    logic phase_2_success;
-    assign phase_2_success = (digit1 == secret1) && (digit2 == secret2);
-
-    // text lookup pipeline - stage 2
-    logic [5:0] col1_now, col2_now;
     
     // ******************************************
     // VGA IMPLEMENTATION
@@ -341,10 +342,10 @@ module phase_text_render (
         phase1[ 5 * COLS + 21] = "o";
         phase1[ 5 * COLS + 22] = "r";
         phase1[ 5 * COLS + 23] = 8'b0;
-        phase1[ 5 * COLS + 24] = "B";
-        phase1[ 5 * COLS + 25] = "O";
-        phase1[ 5 * COLS + 26] = "O";
-        phase1[ 5 * COLS + 27] = "M";
+        phase1[ 5 * COLS + 24] = "b";
+        phase1[ 5 * COLS + 25] = "o";
+        phase1[ 5 * COLS + 26] = "o";
+        phase1[ 5 * COLS + 27] = "m";
         phase1[ 5 * COLS + 28] = 8'd45;
         phase1[ 5 * COLS + 29] = 8'd45;
 
@@ -479,16 +480,16 @@ module phase_text_render (
         phase1[12 * COLS + 16] = 8'd46; 
 
         phase1[14 * COLS + 0]  = "c";
-        phase1[14 * COLS + 1]  = 8'd42; // 4
+        phase1[14 * COLS + 1]  = 8'd52; // 4
         phase1[14 * COLS + 2]  = 8'b0;
         phase1[14 * COLS + 3]  = "a";
-        phase1[14 * COLS + 4]  = 8'd41; // 3
+        phase1[14 * COLS + 4]  = 8'd51; // 3
         phase1[14 * COLS + 5]  = 8'b0;
         phase1[14 * COLS + 6]  = "c";
-        phase1[14 * COLS + 7]  = 8'd42; // 4
+        phase1[14 * COLS + 7]  = 8'd52; // 4
         phase1[14 * COLS + 8]  = 8'b0;
         phase1[14 * COLS + 9]  = "f";
-        phase1[14 * COLS + 10] = 8'd42; // 4
+        phase1[14 * COLS + 10] = 8'd52; // 4
        
         // ******************************************
         // PHASE 2 SCREEN

@@ -36,16 +36,7 @@ module top (
         .x(x), 
         .y(y)
     );
-
-    // pattern generation equivalent
-    // all vga design generators should have this interface 
-    // text_renderer U_text_renderer(
-    //     .x(x), 
-    //     .y(y), 
-    //     .clk(clk),
-    //     .rgb(rgb)
-    // );
-
+    
     phase_text_render U_phase_text_render (
         .x(x), 
         .y(y), 
@@ -57,12 +48,5 @@ module top (
         .clk(clk), 
         .rgb(rgb)
     );
-
-    // lives_text_render U_lives_text_render (
-    //     .x(x), 
-    //     .y(y), 
-    //     .clk(clk), 
-    //     .rgb(rgb)
-    // );
 
 endmodule
