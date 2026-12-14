@@ -16,9 +16,9 @@ module phase5(
     
     assign start_correct = 8'b1111_1111;
     assign  cut1_correct = 8'b1111_1110;
-    assign  cut2_correct = 8'b1101_1110;
-    assign  cut3_correct = 8'b1001_1110;
-    assign  cut4_correct = 8'b1001_1100;
+    assign  cut2_correct = 8'b1111_1010;
+    assign  cut3_correct = 8'b1011_1010;
+    assign  cut4_correct = 8'b1011_0010;
 
 
     /***************************** DEBOUNCING ******************************/
