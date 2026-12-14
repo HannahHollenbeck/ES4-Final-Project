@@ -11,7 +11,7 @@ module font_romv2 (
 
     // pre-load the ROM from a hex file
     initial begin
-        $readmemh("../finalproject/rom_data.hex", mem);
+        $readmemh("../final-project/rom_data.hex", mem);
     end
 
     // synchronous read so compiler uses BRAM

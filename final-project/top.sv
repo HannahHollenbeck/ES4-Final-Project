@@ -1,8 +1,5 @@
 module top(
     input logic start,
-    // output logic explode,
-    // output logic defused,
-    // output logic mistake,
 
     // phase 1
     input logic midi_rx, // for phase1 MIDI input
@@ -208,26 +205,10 @@ module top(
             else          curr <= curr + 21'd1;
         end
     end
-    // assign finishgame = success1 && state == PHASE_1;
-    // phase2 phase2(
-    //     .active(phase_vector[0]),
-    //     .clk(clk),
-    //     .mistake_trigger(trigger2)
-    // ) 
-    // phase3 phase3(...) // ||
-    // phase4 phase4(...) // ||
-    // phase5 phase5(...) // ||
 
-    assign explode = (mistake_count == 5);
-    assign phase1_led = (state == PHASE_3);
-    assign phase3_led = (state == PHASE_5); 
-    assign defused_led = (start_use);
-
-    // always_ff @(posedge clk) begin
-    //     case(phase_vector)
-    //         4'h0 :  // waiting until start is activated.
-    //         4'h1 :
-    //     endcase
-    // end
+    assign explode = (mistake_count == 3);
+    assign phase1_led = (state == PHASE_3 || state == PHASE_5 || state == DEFUSED);
+    assign phase3_led = (state == PHASE_5 || state == DEFUSED); 
+    assign defused_led = (state == DEFUSED);
     
 endmodule
