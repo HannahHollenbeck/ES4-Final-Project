@@ -19,3 +19,6 @@ set_io p5_wires[4] 48
 set_io p5_wires[5] 3
 set_io p5_wires[6] 4
 set_io p5_wires[7] 44
+
+set_io mistake1_led 23
+set_io mistake2_led 25

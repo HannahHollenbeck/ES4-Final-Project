@@ -1,5 +1,7 @@
 module top(
     input logic start,
+    output logic mistake1_led,
+    output logic mistake2_led,
 
     // phase 1
     input logic midi_rx, // for phase1 MIDI input
@@ -67,6 +69,12 @@ module top(
     end
     /***********************************************************************/
 
+    logic start_prev;
+    logic start_pulse;
+
+    always_ff @(posedge clk) start_prev <= |start_use;
+    assign start_pulse = (|start_use) & ~start_prev;   // one-cycle pulse per press
+
     logic mistake_all; // is HIGH if there's a mistake
     logic trigger1, trigger2, trigger3, trigger4, trigger5;
     logic[1:0] mistake_count; 
@@ -90,7 +98,7 @@ module top(
         nextstate = state;
         case (state)
             START: begin 
-                if (start_use) begin
+                if (start_pulse) begin
                     nextstate = PHASE_1;
                 end
             end
@@ -130,12 +138,12 @@ module top(
                 end
              end
             EXPLODED: begin 
-               if (start_use) begin
+               if (start_pulse) begin
                     nextstate = START;
                end
             end
             DEFUSED: begin 
-                if (start_use) nextstate = START;
+                if (start_pulse) nextstate = START;
             end
             default: nextstate = START;
         endcase
@@ -152,7 +160,7 @@ module top(
     always_ff @(negedge clk) begin
         if (mistake_all) begin
             mistake_count <= {mistake_count[1] ^ mistake_count[0], ~mistake_count[0]};   // +1 without an adder
-        end else if (start_use) begin
+        end else if (start_pulse) begin
             mistake_count = '0;
         end
     end
@@ -176,7 +184,7 @@ module top(
     phase3 phase3(
         .clk(clk),
         .active(state == PHASE_3),
-        .reset(start_use),
+        .reset(start_pulse),
         .play_button(play_morse_button),
         .input_morse(input_morse_button),
         .morse_led(morse_led),
@@ -187,7 +195,7 @@ module top(
     phase5 phase5(
         .active(state == PHASE_5), 
         .clk(clk),
-        .reset(start_use),
+        .reset(start_pulse),
         .wires(p5_wires),
         .success(success5), 
         .mistake_trigger(trigger5)
@@ -207,8 +215,11 @@ module top(
     end
 
     assign explode = (mistake_count == 3);
+    assign mistake1_led = (mistake_count == 1 || mistake_count == 2);
+    assign mistake2_led = (mistake_count == 2);
+
     assign phase1_led = (state == PHASE_3 || state == PHASE_5 || state == DEFUSED);
-    assign phase3_led = (state == PHASE_5 || state == DEFUSED); 
+    assign phase3_led = (state == PHASE_5 || state == DEFUSED);
     assign defused_led = (state == DEFUSED);
     
 endmodule
