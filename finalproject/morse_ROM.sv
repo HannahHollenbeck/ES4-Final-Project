@@ -4,7 +4,7 @@ module morse_ROM (
   output logic data
 );
 
-    logic [5:0] data_comb;
+    logic data_comb;
 
     always_ff @(posedge clk) begin
         data <= data_comb;

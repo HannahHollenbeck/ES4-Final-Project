@@ -1,4 +1,5 @@
 module phase3(
+    input logic clk,
     input logic active,
     input logic reset,
     input logic play_button,
@@ -12,20 +13,6 @@ module phase3(
     localparam int TIME_BETWEEN_ATTEMPTS = 12_000_000;  // 1 seconds
     localparam int FLASH_LETTER_DONE_TIME = 12_000_000;  // 1 second
 
-
-    logic clk;
-
-    // 12 MHz
-    // HSOSC component -> On chip oscillator
-    /* verilator lint_off PINMISSING */
-    SB_HFOSC #(
-        .CLKHF_DIV("0b10")
-    ) osc (
-        .CLKHFPU(1'b1), // Power up
-        .CLKHFEN(1'b1), // Enable
-        .CLKHF(clk) // Clock output
-    );
-    /* verilator lint_on PINMISSING */
 
     typedef enum logic [1:0] {INPUT, PLAY, DONE} statetype;
     statetype state = INPUT;
@@ -51,7 +38,7 @@ module phase3(
 
     // decode letter
     logic [7:0] character;
-    morse_decoder u_decoder (.morse_data(morse_letter), .character);
+    morse_decoder u_decoder (.morse_data(morse_letter), .character(character));
 
     // check if inputted word is correct
     logic word_correct;
