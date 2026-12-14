@@ -1,9 +1,9 @@
 module phase3(
-    input logic clk,
     input logic active,
     input logic reset,
     input logic play_button,
     input logic input_morse,
+    input logic clk,
 
     output logic morse_led,
     output logic success,
@@ -11,19 +11,18 @@ module phase3(
 );
 
     localparam int TIME_BETWEEN_ATTEMPTS = 12_000_000;  // 1 seconds
-    localparam int FLASH_LETTER_DONE_TIME = 12_000_000;  // 1 second
-
+    localparam int FLASH_LETTER_DONE_TIME = 24_000_000;  // 1 second
 
     typedef enum logic [1:0] {INPUT, PLAY, DONE} statetype;
-    statetype state = INPUT;
+    statetype state = PLAY;
     statetype nextstate;
+    statetype prev_state = INPUT;
 
     logic [31:0] restart_timer = 0;
     logic [31:0] flash_timer = 0;
 
     logic play_button_level = ~play_button;
     logic input_morse_level = ~input_morse;
-    
 
     // play morse code
     logic playing;
@@ -38,7 +37,7 @@ module phase3(
 
     // decode letter
     logic [7:0] character;
-    morse_decoder u_decoder (.morse_data(morse_letter), .character(character));
+    morse_decoder u_decoder (.morse_data(morse_letter), .character);
 
     // check if inputted word is correct
     logic word_correct;
@@ -68,7 +67,7 @@ module phase3(
                 DONE: begin
                     if (restart_timer == TIME_BETWEEN_ATTEMPTS - 1 && !word_correct) nextstate = INPUT;
                 end
-                default: nextstate = INPUT;
+                default: nextstate = PLAY;
             endcase
         end
     end
@@ -102,13 +101,15 @@ module phase3(
 
     // phase controls their trigger
     always_ff @(posedge clk) begin
+        prev_state <= state;
+        mistake_trigger <= 1'b0;  // default low every cycle
+
         if (reset) begin
             mistake_trigger <= 1'b0;
         end else begin
-            if ((state == DONE) && !word_correct) begin
+            // one-cycle pulse on the first cycle in DONE with a wrong word
+            if (state == DONE && prev_state != DONE && !word_correct) begin
                 mistake_trigger <= 1'b1;
-            end else begin
-                mistake_trigger <= 1'b0;
             end
 
             if ((state == DONE) && word_correct) begin
