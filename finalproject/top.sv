@@ -1,6 +1,6 @@
 module top(
     input logic start,
-    output logic explode,
+    // output logic explode,
     // output logic defused,
     // output logic mistake,
 
@@ -19,13 +19,12 @@ module top(
     output logic show_mistake,
     output logic phase1_led,
     output logic phase3_led,
-    output logic defused_led
+    output logic defused_led,
 
     // phase 4
 
     // phase 5
-
-
+    input logic [7:0] p5_wires
 
 );
     logic clk;
@@ -114,7 +113,7 @@ module top(
             // end
             PHASE_3: begin 
                 if (success3) begin
-                    nextstate = DEFUSED;
+                    nextstate = PHASE_5;
                 end else if (explode) begin
                     nextstate = EXPLODED;
                 end
@@ -126,13 +125,13 @@ module top(
             //         nextstate = EXPLODED;
             //     end
             // end
-            // PHASE_5: begin
-            //     if (success5) begin
-            //         nextstate = DEFUSED;
-            //     end else if (exsplode) begin
-            //         nextstate = EXPLODED;
-            //     end
-            //  end
+            PHASE_5: begin
+                if (success5) begin
+                    nextstate = DEFUSED;
+                end else if (explode) begin
+                    nextstate = EXPLODED;
+                end
+             end
             EXPLODED: begin 
                if (start_use) begin
                     nextstate = START;
@@ -151,7 +150,7 @@ module top(
 
     // keeps track of mistake count
     always_comb begin
-        mistake_all = trigger1 || trigger3; // || trigger2 || trigger3... etc
+        mistake_all = trigger1 || trigger3 || trigger5; // || trigger2 || trigger3... etc
     end
     always_ff @(negedge clk) begin
         if (mistake_all) begin
@@ -163,6 +162,7 @@ module top(
 
     logic success1;
     logic success3;
+    logic success5;
 
     
 
@@ -185,6 +185,15 @@ module top(
         .morse_led(morse_led),
         .success(success3),
         .mistake_trigger(trigger3)
+    );
+
+    phase5 phase5(
+        .active(state == PHASE_5), 
+        .clk(clk),
+        .reset(start_use),
+        .wires(p5_wires),
+        .success(success5), 
+        .mistake_trigger(trigger5)
     );
 
     assign mistake_trigger = mistake_all;
