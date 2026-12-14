@@ -9,3 +9,10 @@ set_io rgb[4] 27
 set_io rgb[5] 26
 set_io HSYNC 25
 set_io VSYNC 23
+
+# phase 2 input pins
+set_io pinA1 36
+set_io pinB1 42
+set_io pinA2 38
+set_io pinB2 28
+set_io write_enable 43
