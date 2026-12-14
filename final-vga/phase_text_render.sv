@@ -328,9 +328,9 @@ module phase_text_render (
         phase1[ 5 * COLS + 7]  = "e";
         phase1[ 5 * COLS + 8]  = 8'b0;
         phase1[ 5 * COLS + 9]  = "f";
-        phase1[ 5 * COLS + 10] = "i";
-        phase1[ 5 * COLS + 11] = "v";
-        phase1[ 5 * COLS + 12] = "e";
+        phase1[ 5 * COLS + 10] = "o";
+        phase1[ 5 * COLS + 11] = "u";
+        phase1[ 5 * COLS + 12] = "r";
         phase1[ 5 * COLS + 13] = 8'b0;
         phase1[ 5 * COLS + 14] = "p";
         phase1[ 5 * COLS + 15] = "h";
