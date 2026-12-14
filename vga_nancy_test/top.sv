@@ -53,7 +53,7 @@ module top (
         .pinB1(pinB1), 
         .pinA2(pinA2), 
         .pinB2(pinB2), 
-        .write_enable(write_enable),
+        .button(write_enable),
         .clk(clk), 
         .rgb(rgb)
     );

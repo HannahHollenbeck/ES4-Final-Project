@@ -5,7 +5,7 @@ module digit_to_letter(
 
     always_comb begin 
         case(digit)
-            4'd1: letter = "a"; 
+            4'd1: letter = "a";
             4'd2: letter = "b"; 
             4'd3: letter = "c"; 
             4'd4: letter = "d"; 
