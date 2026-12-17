@@ -20,7 +20,13 @@ module top(
     output logic phase3_led,
     output logic defused_led,
 
-    // phase 4
+    // phase 4 -- 7 total
+    input  logic       NES_data_in,      // NES - controller input
+    output logic       NES_latch_q,      // NES latch - latch tells NES how to behave
+    output logic       NES_clk_c,        // NES clock - clk_c tells NES how to behave
+    output logic [2:0] NES_pressed_leds, // MUX output
+    output logic       NES_mux_en,       // MUX enable
+    // output logic       armed,  
 
     // phase 5
     input logic [7:0] p5_wires
@@ -118,18 +124,18 @@ module top(
             // end
             PHASE_3: begin 
                 if (success3) begin
-                    nextstate = PHASE_5;
+                    nextstate = PHASE_4;
                 end else if (explode) begin
                     nextstate = EXPLODED;
                 end
             end
-            // PHASE_4: begin 
-            //     if (success4) begin
-            //         nextstate = PHASE_5;
-            //     end else if (explode) begin
-            //         nextstate = EXPLODED;
-            //     end
-            // end
+            PHASE_4: begin 
+                if (success4) begin
+                    nextstate = PHASE_5;
+                end // else if (explode) begin
+                //     nextstate = EXPLODED;
+                // end
+            end
             PHASE_5: begin
                 if (success5) begin
                     nextstate = DEFUSED;
@@ -167,6 +173,7 @@ module top(
 
     logic success1;
     logic success3;
+    logic success4;
     logic success5;
 
     
@@ -190,6 +197,19 @@ module top(
         .morse_led(morse_led),
         .success(success3),
         .mistake_trigger(trigger3)
+    );
+
+    phase4 phase4(
+        .active(state == PHASE_4),
+        .clk(clk),
+        .data_in(NES_data_in),
+        .latch_q(NES_latch_q),
+        .clk_c(NES_clk_c),
+        .pressed_leds(NES_pressed_leds),
+        .mux_en(NES_mux_en),
+        .NESsuccess(success4) // I used similar naming scheme internally my bad
+        // .armed(armed)
+        // mistake trigger
     );
 
     phase5 phase5(
@@ -218,7 +238,7 @@ module top(
     assign mistake1_led = (mistake_count == 1 || mistake_count == 2);
     assign mistake2_led = (mistake_count == 2);
 
-    assign phase1_led = (state == PHASE_3 || state == PHASE_5 || state == DEFUSED);
+    assign phase1_led = (state == PHASE_3 || state == PHASE_4 ||state == PHASE_5 || state == DEFUSED);
     assign phase3_led = (state == PHASE_5 || state == DEFUSED);
     assign defused_led = (state == DEFUSED);
     

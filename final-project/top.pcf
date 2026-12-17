@@ -6,19 +6,28 @@ set_io morse_led 26
 set_io -pullup yes play_morse_button 32
 set_io -pullup yes input_morse_button 35
 
-set_io show_mistake 12
+set_io show_mistake 20
 set_io phase1_led 34
 set_io phase3_led 37
 set_io defused_led 31
 
-set_io p5_wires[0] 2
-set_io p5_wires[1] 46
-set_io p5_wires[2] 47 
-set_io p5_wires[3] 45
-set_io p5_wires[4] 48
-set_io p5_wires[5] 3
-set_io p5_wires[6] 4
-set_io p5_wires[7] 44
+set_io NES_data_in 2
+set_io NES_latch_q 46
+set_io NES_clk_c 47 
+set_io NES_pressed_leds[2] 45
+set_io NES_pressed_leds[1] 48
+set_io NES_pressed_leds[0] 3
+set_io NES_mux_en 4
+# set_io armed 44
+
+set_io p5_wires[0] 6
+set_io p5_wires[1] 9
+set_io p5_wires[2] 11
+set_io p5_wires[3] 18
+set_io p5_wires[4] 19
+set_io p5_wires[5] 13
+set_io p5_wires[6] 21
+set_io p5_wires[7] 12
 
 set_io mistake1_led 23
 set_io mistake2_led 25
