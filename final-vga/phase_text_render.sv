@@ -75,7 +75,8 @@ module phase_text_render (
     logic [7:0] phase1 [0:COLS*ROWS-1];
     logic [7:0] phase2 [0:COLS*ROWS-1];
     logic [7:0] phase3 [0:COLS*ROWS-1];
-    logic [7:0] phase4 [0:COLS*ROWS-1];
+    logic [7:0] phase4 [0:COLS*ROWS-1];  
+    logic [7:0] phase5 [0:COLS*ROWS-1];
 
     logic [5:0] rgb_R = 6'b000001; 
     logic [5:0] rgb_Y = 6'b000111; 
@@ -108,6 +109,7 @@ module phase_text_render (
                 phase2[r * COLS + c] = 8'b0; 
                 phase3[r * COLS + c] = 8'b0; 
                 phase4[r * COLS + c] = 8'b0; 
+                phase5[r * COLS + c] = 8'b0; 
             end
         end
         
@@ -856,6 +858,7 @@ module phase_text_render (
         // ******************************************
         // PHASE 4 SCREEN
         // ******************************************
+
         phase4[0]  = "p";
         phase4[1]  = "h";
         phase4[2]  = "a";
@@ -863,270 +866,472 @@ module phase_text_render (
         phase4[4]  = "e";
         phase4[5]  = 8'b0;
         phase4[6]  = 8'd52;
-        
-        // phase4[18 * COLS + 0]  = "l";
-        // phase4[18 * COLS + 1]  = "i";
-        // phase4[18 * COLS + 2]  = "v";
-        // phase4[18 * COLS + 3]  = "e";
-        // phase4[18 * COLS + 4]  = "s";
-        // phase4[18 * COLS + 5]  = 8'b0;
-        // phase4[18 * COLS + 6]  = "l";
-        // phase4[18 * COLS + 7]  = "e";
-        // phase4[18 * COLS + 8]  = "f";
-        // phase4[18 * COLS + 9]  = "t";
 
-        // phase4[19 * COLS + 0]  = "x";
-        // phase4[19 * COLS + 1]  = "x";
-        // phase4[19 * COLS + 2]  = "x";
-        // phase4[19 * COLS + 3]  = "x";
-        // phase4[19 * COLS + 4]  = "x";
-        // phase4[19 * COLS + 5]  = "x";
-        // phase4[19 * COLS + 6]  = "x";
-        // phase4[19 * COLS + 7]  = "x";
-        // phase4[19 * COLS + 8]  = "x";
-        // phase4[19 * COLS + 9]  = "x";
-
-        phase4[ 2 * COLS + 0]  = "w";
+        // row 2: "simons is careful"
+        phase4[ 2 * COLS + 0]  = "s";
         phase4[ 2 * COLS + 1]  = "i";
-        phase4[ 2 * COLS + 2]  = "r";
-        phase4[ 2 * COLS + 3]  = "e";
-        phase4[ 2 * COLS + 4]  = 8'b0;
-        phase4[ 2 * COLS + 5]  = "c";
-        phase4[ 2 * COLS + 6]  = "u";
-        phase4[ 2 * COLS + 7]  = "t";
-        phase4[ 2 * COLS + 8]  = "t";
-        phase4[ 2 * COLS + 9]  = "i";
-        phase4[ 2 * COLS + 10] = "n";
-        phase4[ 2 * COLS + 11] = "g";
+        phase4[ 2 * COLS + 2]  = "m";
+        phase4[ 2 * COLS + 3]  = "o";
+        phase4[ 2 * COLS + 4]  = "n";
+        phase4[ 2 * COLS + 5]  = 8'b0;
+        phase4[ 2 * COLS + 6]  = "i";
+        phase4[ 2 * COLS + 7]  = "s";
+        phase4[ 2 * COLS + 8]  = 8'b0;
+        phase4[ 2 * COLS + 9] = "c";
+        phase4[ 2 * COLS + 10] = "a";
+        phase4[ 2 * COLS + 11] = "r";
+        phase4[ 2 * COLS + 12] = "e";
+        phase4[ 2 * COLS + 13] = "f";
+        phase4[ 2 * COLS + 14] = "u";
+        phase4[ 2 * COLS + 15] = "l";
+
+        // row 4: "dr.evil says simon should"
+        phase4[ 4 * COLS + 0]  = "d";
+        phase4[ 4 * COLS + 1]  = "r";
+        phase4[ 4 * COLS + 2]  = 8'd46; 
+        phase4[ 4 * COLS + 3]  = "e";
+        phase4[ 4 * COLS + 4]  = "v";
+        phase4[ 4 * COLS + 5]  = "i";
+        phase4[ 4 * COLS + 6]  = "l";
+        phase4[ 4 * COLS + 7]  = 8'b0;
+        phase4[ 4 * COLS + 8]  = "s";
+        phase4[ 4 * COLS + 9]  = "a";
+        phase4[ 4 * COLS + 10] = "y";
+        phase4[ 4 * COLS + 11] = "s";
+        phase4[ 4 * COLS + 12] = 8'b0;
+        phase4[ 4 * COLS + 13] = "s";
+        phase4[ 4 * COLS + 14] = "i";
+        phase4[ 4 * COLS + 15] = "m";
+        phase4[ 4 * COLS + 16] = "o";
+        phase4[ 4 * COLS + 17] = "n";
+        phase4[ 4 * COLS + 18] = 8'b0;
+        phase4[ 4 * COLS + 19] = "s";
+        phase4[ 4 * COLS + 20] = "h";
+        phase4[ 4 * COLS + 21] = "o";
+        phase4[ 4 * COLS + 22] = "u";
+        phase4[ 4 * COLS + 23] = "l";
+        phase4[ 4 * COLS + 24] = "d";
+
+        // row 5: "follow along to the instruction"
+        phase4[ 5 * COLS + 0]  = "f";
+        phase4[ 5 * COLS + 1]  = "o";
+        phase4[ 5 * COLS + 2]  = "l";
+        phase4[ 5 * COLS + 3]  = "l";
+        phase4[ 5 * COLS + 4]  = "o";
+        phase4[ 5 * COLS + 5]  = "w";
+        phase4[ 5 * COLS + 6]  = 8'b0;
+        phase4[ 5 * COLS + 7]  = "a";
+        phase4[ 5 * COLS + 8]  = "l";
+        phase4[ 5 * COLS + 9]  = "o";
+        phase4[ 5 * COLS + 10] = "n";
+        phase4[ 5 * COLS + 11] = "g";
+        phase4[ 5 * COLS + 12] = 8'b0;
+        phase4[ 5 * COLS + 13] = "t";
+        phase4[ 5 * COLS + 14] = "o";
+        phase4[ 5 * COLS + 15] = 8'b0;
+        phase4[ 5 * COLS + 16] = "i";
+        phase4[ 5 * COLS + 17] = "n";
+        phase4[ 5 * COLS + 18] = "s";
+        phase4[ 5 * COLS + 19] = "t";
+        phase4[ 5 * COLS + 20] = "r";
+        phase4[ 5 * COLS + 21] = "u";
+        phase4[ 5 * COLS + 22] = "c";
+        phase4[ 5 * COLS + 23] = "t";
+        phase4[ 5 * COLS + 24] = "i";
+        phase4[ 5 * COLS + 25] = "o";
+        phase4[ 5 * COLS + 26] = "n";
+        phase4[ 5 * COLS + 27] = "s";
+
+        // row 6: "they are given..."
+        phase4[ 6 * COLS + 0]  = "t";
+        phase4[ 6 * COLS + 1]  = "h";
+        phase4[ 6 * COLS + 2]  = "e";
+        phase4[ 6 * COLS + 3]  = "y";
+        phase4[ 6 * COLS + 4]  = 8'b0;
+        phase4[ 6 * COLS + 5]  = "a";
+        phase4[ 6 * COLS + 6]  = "r";
+        phase4[ 6 * COLS + 7]  = "e";
+        phase4[ 6 * COLS + 8]  = 8'b0;
+        phase4[ 6 * COLS + 9]  = "g";
+        phase4[ 6 * COLS + 10] = "i";
+        phase4[ 6 * COLS + 11] = "v";
+        phase4[ 6 * COLS + 12] = "e";
+        phase4[ 6 * COLS + 13] = "n";
+        phase4[ 6 * COLS + 14] = 8'd46; 
+        phase4[ 6 * COLS + 15] = 8'd46; 
+        phase4[ 6 * COLS + 16] = 8'd46; 
+
+        // row 8: "lest they explode."
+        phase4[ 8 * COLS + 0]  = "l";
+        phase4[ 8 * COLS + 1]  = "e";
+        phase4[ 8 * COLS + 2]  = "s";
+        phase4[ 8 * COLS + 3]  = "t";
+        phase4[ 8 * COLS + 4]  = 8'b0;
+        phase4[ 8 * COLS + 5]  = "t";
+        phase4[ 8 * COLS + 6]  = "h";
+        phase4[ 8 * COLS + 7]  = "e";
+        phase4[ 8 * COLS + 8]  = "y";
+        phase4[ 8 * COLS + 9]  = 8'b0;
+        phase4[ 8 * COLS + 10] = "e";
+        phase4[ 8 * COLS + 11] = "x";
+        phase4[ 8 * COLS + 12] = "p";
+        phase4[ 8 * COLS + 13] = "l";
+        phase4[ 8 * COLS + 14] = "o";
+        phase4[ 8 * COLS + 15] = "d";
+        phase4[ 8 * COLS + 16] = "e";
+        phase4[ 8 * COLS + 17] = 8'd46; 
+
+        // row 10: "for  level 3 dr.evil takes"
+        phase4[10 * COLS + 0]  = "f";
+        phase4[10 * COLS + 1]  = "o";
+        phase4[10 * COLS + 2]  = "r";
+        phase4[10 * COLS + 3]  = 8'b0;
+        phase4[10 * COLS + 4]  = 8'b0;
+        phase4[10 * COLS + 5]  = "l";
+        phase4[10 * COLS + 6]  = "e";
+        phase4[10 * COLS + 7]  = "v";
+        phase4[10 * COLS + 8]  = "e";
+        phase4[10 * COLS + 9]  = "l";
+        phase4[10 * COLS + 10] = 8'b0;
+        phase4[10 * COLS + 11] = 8'd51; 
+        phase4[10 * COLS + 12] = 8'b0;
+        phase4[10 * COLS + 13] = "d";
+        phase4[10 * COLS + 14] = "r";
+        phase4[10 * COLS + 15] = 8'd46; 
+        phase4[10 * COLS + 16] = "e";
+        phase4[10 * COLS + 17] = "v";
+        phase4[10 * COLS + 18] = "i";
+        phase4[10 * COLS + 19] = "l";
+        phase4[10 * COLS + 20] = 8'b0;
+        phase4[10 * COLS + 21] = "t";
+        phase4[10 * COLS + 22] = "a";
+        phase4[10 * COLS + 23] = "k";
+        phase4[10 * COLS + 24] = "e";
+        phase4[10 * COLS + 25] = "s";
+
+        // row 11: "inspiraton from konami"
+        phase4[11 * COLS + 0]  = "i";
+        phase4[11 * COLS + 1]  = "n";
+        phase4[11 * COLS + 2]  = "s";
+        phase4[11 * COLS + 3]  = "p";
+        phase4[11 * COLS + 4]  = "i";
+        phase4[11 * COLS + 5]  = "r";
+        phase4[11 * COLS + 6]  = "a";
+        phase4[11 * COLS + 7]  = "t";
+        phase4[11 * COLS + 8]  = "i";
+        phase4[11 * COLS + 9]  = "o";
+        phase4[11 * COLS + 10]  = "n";
+        phase4[11 * COLS + 11] = 8'b0;
+        phase4[11 * COLS + 12] = "f";
+        phase4[11 * COLS + 13] = "r";
+        phase4[11 * COLS + 14] = "o";
+        phase4[11 * COLS + 15] = "m";
+        phase4[11 * COLS + 16] = 8'b0;
+        phase4[11 * COLS + 17] = "k";
+        phase4[11 * COLS + 18] = "o";
+        phase4[11 * COLS + 19] = "n";
+        phase4[11 * COLS + 20] = "a";
+        phase4[11 * COLS + 21] = "m";
+        phase4[11 * COLS + 22] = "i";
+
+        // row 13: "press start to start"
+
+        phase4[13 * COLS + 0]  = "p";
+        phase4[13 * COLS + 1]  = "r";
+        phase4[13 * COLS + 2]  = "e";
+        phase4[13 * COLS + 3]  = "s";
+        phase4[13 * COLS + 4]  = "s";
+        phase4[13 * COLS + 5]  = 8'b0;
+        phase4[13 * COLS + 6]  = "s";
+        phase4[13 * COLS + 7]  = "t";
+        phase4[13 * COLS + 8]  = "a";
+        phase4[13 * COLS + 9]  = "r";
+        phase4[13 * COLS + 10]  = "t";
+        phase4[13 * COLS + 11] = 8'b0;
+        phase4[13 * COLS + 12] = "t";
+        phase4[13 * COLS + 13] = "o";
+        phase4[13 * COLS + 14] = 8'b0;
+        phase4[13 * COLS + 15] = "s";
+        phase4[13 * COLS + 16] = "t";
+        phase4[13 * COLS + 17] = "a";
+        phase4[13 * COLS + 18] = "r";
+        phase4[13 * COLS + 19] = "t";
+
+        // ******************************************
+        // PHASE 5 SCREEN
+        // ******************************************
+
+        phase5[0]  = "p";
+        phase5[1]  = "h";
+        phase5[2]  = "a";
+        phase5[3]  = "s";
+        phase5[4]  = "e";
+        phase5[5]  = 8'b0;
+        phase5[6]  = 8'd53;
+        
+        // phase5[18 * COLS + 0]  = "l";
+        // phase5[18 * COLS + 1]  = "i";
+        // phase5[18 * COLS + 2]  = "v";
+        // phase5[18 * COLS + 3]  = "e";
+        // phase5[18 * COLS + 4]  = "s";
+        // phase5[18 * COLS + 5]  = 8'b0;
+        // phase5[18 * COLS + 6]  = "l";
+        // phase5[18 * COLS + 7]  = "e";
+        // phase5[18 * COLS + 8]  = "f";
+        // phase5[18 * COLS + 9]  = "t";
+
+        // phase5[19 * COLS + 0]  = "x";
+        // phase5[19 * COLS + 1]  = "x";
+        // phase5[19 * COLS + 2]  = "x";
+        // phase5[19 * COLS + 3]  = "x";
+        // phase5[19 * COLS + 4]  = "x";
+        // phase5[19 * COLS + 5]  = "x";
+        // phase5[19 * COLS + 6]  = "x";
+        // phase5[19 * COLS + 7]  = "x";
+        // phase5[19 * COLS + 8]  = "x";
+        // phase5[19 * COLS + 9]  = "x";
+
+        phase5[ 2 * COLS + 0]  = "w";
+        phase5[ 2 * COLS + 1]  = "i";
+        phase5[ 2 * COLS + 2]  = "r";
+        phase5[ 2 * COLS + 3]  = "e";
+        phase5[ 2 * COLS + 4]  = 8'b0;
+        phase5[ 2 * COLS + 5]  = "c";
+        phase5[ 2 * COLS + 6]  = "u";
+        phase5[ 2 * COLS + 7]  = "t";
+        phase5[ 2 * COLS + 8]  = "t";
+        phase5[ 2 * COLS + 9]  = "i";
+        phase5[ 2 * COLS + 10] = "n";
+        phase5[ 2 * COLS + 11] = "g";
 
         // row 3 blank 
 
-        phase4[ 4 * COLS + 0]  = "y";
-        phase4[ 4 * COLS + 1]  = "o";
-        phase4[ 4 * COLS + 2]  = "u";
-        phase4[ 4 * COLS + 3]  = 8'b0;
-        phase4[ 4 * COLS + 4]  = "m";
-        phase4[ 4 * COLS + 5]  = "u";
-        phase4[ 4 * COLS + 6]  = "s";
-        phase4[ 4 * COLS + 7]  = "t";
-        phase4[ 4 * COLS + 8]  = 8'b0;
-        phase4[ 4 * COLS + 9]  = "c";
-        phase4[ 4 * COLS + 10] = "u";
-        phase4[ 4 * COLS + 11] = "t";
-        phase4[ 4 * COLS + 12] = 8'b0;
-        phase4[ 4 * COLS + 13] = "t"; 
-        phase4[ 4 * COLS + 14] = "h"; 
-        phase4[ 4 * COLS + 15] = "e"; 
-        phase4[ 4 * COLS + 16] = 8'b0; 
-        phase4[ 4 * COLS + 17] = "w";
-        phase4[ 4 * COLS + 18] = "i";
-        phase4[ 4 * COLS + 19] = "r";
-        phase4[ 4 * COLS + 20] = "e";
-        phase4[ 4 * COLS + 21] = "s";
-        phase4[ 4 * COLS + 22] = 8'b0;
-        phase4[ 4 * COLS + 23] = "i";
-        phase4[ 4 * COLS + 24] = "n";
-        phase4[ 4 * COLS + 25] = 8'b0;
-        phase4[ 4 * COLS + 26] = "t";
-        phase4[ 4 * COLS + 27] = "h";
-        phase4[ 4 * COLS + 28] = "e";
+        phase5[ 4 * COLS + 0]  = "y";
+        phase5[ 4 * COLS + 1]  = "o";
+        phase5[ 4 * COLS + 2]  = "u";
+        phase5[ 4 * COLS + 3]  = 8'b0;
+        phase5[ 4 * COLS + 4]  = "m";
+        phase5[ 4 * COLS + 5]  = "u";
+        phase5[ 4 * COLS + 6]  = "s";
+        phase5[ 4 * COLS + 7]  = "t";
+        phase5[ 4 * COLS + 8]  = 8'b0;
+        phase5[ 4 * COLS + 9]  = "c";
+        phase5[ 4 * COLS + 10] = "u";
+        phase5[ 4 * COLS + 11] = "t";
+        phase5[ 4 * COLS + 12] = 8'b0;
+        phase5[ 4 * COLS + 13] = "t"; 
+        phase5[ 4 * COLS + 14] = "h"; 
+        phase5[ 4 * COLS + 15] = "e"; 
+        phase5[ 4 * COLS + 16] = 8'b0; 
+        phase5[ 4 * COLS + 17] = "w";
+        phase5[ 4 * COLS + 18] = "i";
+        phase5[ 4 * COLS + 19] = "r";
+        phase5[ 4 * COLS + 20] = "e";
+        phase5[ 4 * COLS + 21] = "s";
+        phase5[ 4 * COLS + 22] = 8'b0;
+        phase5[ 4 * COLS + 23] = "i";
+        phase5[ 4 * COLS + 24] = "n";
+        phase5[ 4 * COLS + 25] = 8'b0;
+        phase5[ 4 * COLS + 26] = "t";
+        phase5[ 4 * COLS + 27] = "h";
+        phase5[ 4 * COLS + 28] = "e";
 
-        phase4[ 5 * COLS + 0]  = "r";
-        phase4[ 5 * COLS + 1]  = "i";
-        phase4[ 5 * COLS + 2]  = "g";
-        phase4[ 5 * COLS + 3]  = "h";
-        phase4[ 5 * COLS + 4]  = "t";
-        phase4[ 5 * COLS + 5]  = 8'b0;
-        phase4[ 5 * COLS + 6]  = "o";
-        phase4[ 5 * COLS + 7]  = "r";
-        phase4[ 5 * COLS + 8]  = "d";
-        phase4[ 5 * COLS + 9]  = "e";
-        phase4[ 5 * COLS + 10] = "r";
-        phase4[ 5 * COLS + 11] = 8'b0;
-        phase4[ 5 * COLS + 12] = "o";
-        phase4[ 5 * COLS + 13] = "r"; 
-        phase4[ 5 * COLS + 14] = 8'b0; 
-        phase4[ 5 * COLS + 15] = "e"; 
-        phase4[ 5 * COLS + 16] = "l";
-        phase4[ 5 * COLS + 17] = "s";
-        phase4[ 5 * COLS + 18] = "e";
-        phase4[ 5 * COLS + 19] = 8'b0;
-        phase4[ 5 * COLS + 20] = "s";
-        phase4[ 5 * COLS + 21] = "u";
-        phase4[ 5 * COLS + 22] = "f";
-        phase4[ 5 * COLS + 23] = "f";
-        phase4[ 5 * COLS + 24] = "e";
-        phase4[ 5 * COLS + 25] = "r";
-        phase4[ 5 * COLS + 26] = 8'b0; 
-        phase4[ 5 * COLS + 27] = "t";
-        phase4[ 5 * COLS + 28] = "h";
-        phase4[ 5 * COLS + 29] = "e";
+        phase5[ 5 * COLS + 0]  = "r";
+        phase5[ 5 * COLS + 1]  = "i";
+        phase5[ 5 * COLS + 2]  = "g";
+        phase5[ 5 * COLS + 3]  = "h";
+        phase5[ 5 * COLS + 4]  = "t";
+        phase5[ 5 * COLS + 5]  = 8'b0;
+        phase5[ 5 * COLS + 6]  = "o";
+        phase5[ 5 * COLS + 7]  = "r";
+        phase5[ 5 * COLS + 8]  = "d";
+        phase5[ 5 * COLS + 9]  = "e";
+        phase5[ 5 * COLS + 10] = "r";
+        phase5[ 5 * COLS + 11] = 8'b0;
+        phase5[ 5 * COLS + 12] = "o";
+        phase5[ 5 * COLS + 13] = "r"; 
+        phase5[ 5 * COLS + 14] = 8'b0; 
+        phase5[ 5 * COLS + 15] = "e"; 
+        phase5[ 5 * COLS + 16] = "l";
+        phase5[ 5 * COLS + 17] = "s";
+        phase5[ 5 * COLS + 18] = "e";
+        phase5[ 5 * COLS + 19] = 8'b0;
+        phase5[ 5 * COLS + 20] = "s";
+        phase5[ 5 * COLS + 21] = "u";
+        phase5[ 5 * COLS + 22] = "f";
+        phase5[ 5 * COLS + 23] = "f";
+        phase5[ 5 * COLS + 24] = "e";
+        phase5[ 5 * COLS + 25] = "r";
+        phase5[ 5 * COLS + 26] = 8'b0; 
+        phase5[ 5 * COLS + 27] = "t";
+        phase5[ 5 * COLS + 28] = "h";
+        phase5[ 5 * COLS + 29] = "e";
 
-        phase4[ 6 * COLS + 0]  = "c";
-        phase4[ 6 * COLS + 1]  = "o";
-        phase4[ 6 * COLS + 2]  = "n";
-        phase4[ 6 * COLS + 3]  = "s";
-        phase4[ 6 * COLS + 4]  = "e";
-        phase4[ 6 * COLS + 5]  = "q";
-        phase4[ 6 * COLS + 6]  = "u";
-        phase4[ 6 * COLS + 7]  = "e";
-        phase4[ 6 * COLS + 8]  = "n";
-        phase4[ 6 * COLS + 9]  = "c";
-        phase4[ 6 * COLS + 10] = "e";
-        phase4[ 6 * COLS + 11] = "s";
-        phase4[ 6 * COLS + 12] = 8'd46; 
-        phase4[ 6 * COLS + 13] = 8'd46; 
-        phase4[ 6 * COLS + 14] = 8'd46; 
+        phase5[ 6 * COLS + 0]  = "c";
+        phase5[ 6 * COLS + 1]  = "o";
+        phase5[ 6 * COLS + 2]  = "n";
+        phase5[ 6 * COLS + 3]  = "s";
+        phase5[ 6 * COLS + 4]  = "e";
+        phase5[ 6 * COLS + 5]  = "q";
+        phase5[ 6 * COLS + 6]  = "u";
+        phase5[ 6 * COLS + 7]  = "e";
+        phase5[ 6 * COLS + 8]  = "n";
+        phase5[ 6 * COLS + 9]  = "c";
+        phase5[ 6 * COLS + 10] = "e";
+        phase5[ 6 * COLS + 11] = "s";
+        phase5[ 6 * COLS + 12] = 8'd46; 
+        phase5[ 6 * COLS + 13] = 8'd46; 
+        phase5[ 6 * COLS + 14] = 8'd46; 
 
         // row 7 is blank 
 
         // row 13 is blank
 
-        phase4[ 8 * COLS + 0]  = "l";
-        phase4[ 8 * COLS + 1]  = "u";
-        phase4[ 8 * COLS + 2]  = "c";
-        phase4[ 8 * COLS + 3]  = "k";
-        phase4[ 8 * COLS + 4]  = "i";
-        phase4[ 8 * COLS + 5]  = "l";
-        phase4[ 8 * COLS + 6]  = "y";
-        phase4[ 8 * COLS + 7]  = 8'b0;
-        phase4[ 8 * COLS + 8]  = "t";
-        phase4[ 8 * COLS + 9]  = "h";
-        phase4[ 8 * COLS + 10] = "e";
-        phase4[ 8 * COLS + 11] = 8'b0;
-        phase4[ 8 * COLS + 12] = "d";
-        phase4[ 8 * COLS + 13] = "r";
-        phase4[ 8 * COLS + 14] = 8'd46; 
-        phase4[ 8 * COLS + 15] = 8'b0;
-        phase4[ 8 * COLS + 16] = "e";
-        phase4[ 8 * COLS + 17] = "v";
-        phase4[ 8 * COLS + 18] = "i";
-        phase4[ 8 * COLS + 19] = "l";
-        phase4[ 8 * COLS + 20] = 8'b0;
-        phase4[ 8 * COLS + 21] = "l";
-        phase4[ 8 * COLS + 22] = "e";
-        phase4[ 8 * COLS + 23] = "f";
-        phase4[ 8 * COLS + 24] = "t";
-        phase4[ 8 * COLS + 25] = 8'b0;
-        phase4[ 8 * COLS + 26] = "h";
-        phase4[ 8 * COLS + 27] = "i";
-        phase4[ 8 * COLS + 28] = "s";
+        phase5[ 8 * COLS + 0]  = "l";
+        phase5[ 8 * COLS + 1]  = "u";
+        phase5[ 8 * COLS + 2]  = "c";
+        phase5[ 8 * COLS + 3]  = "k";
+        phase5[ 8 * COLS + 4]  = "i";
+        phase5[ 8 * COLS + 5]  = "l";
+        phase5[ 8 * COLS + 6]  = "y";
+        phase5[ 8 * COLS + 7]  = 8'b0;
+        phase5[ 8 * COLS + 8]  = "t";
+        phase5[ 8 * COLS + 9]  = "h";
+        phase5[ 8 * COLS + 10] = "e";
+        phase5[ 8 * COLS + 11] = 8'b0;
+        phase5[ 8 * COLS + 12] = "d";
+        phase5[ 8 * COLS + 13] = "r";
+        phase5[ 8 * COLS + 14] = 8'd46; 
+        phase5[ 8 * COLS + 15] = 8'b0;
+        phase5[ 8 * COLS + 16] = "e";
+        phase5[ 8 * COLS + 17] = "v";
+        phase5[ 8 * COLS + 18] = "i";
+        phase5[ 8 * COLS + 19] = "l";
+        phase5[ 8 * COLS + 20] = 8'b0;
+        phase5[ 8 * COLS + 21] = "l";
+        phase5[ 8 * COLS + 22] = "e";
+        phase5[ 8 * COLS + 23] = "f";
+        phase5[ 8 * COLS + 24] = "t";
+        phase5[ 8 * COLS + 25] = 8'b0;
+        phase5[ 8 * COLS + 26] = "h";
+        phase5[ 8 * COLS + 27] = "i";
+        phase5[ 8 * COLS + 28] = "s";
 
-        phase4[ 9 * COLS + 0]  = "l";
-        phase4[ 9 * COLS + 1]  = "o";
-        phase4[ 9 * COLS + 2]  = "g";
-        phase4[ 9 * COLS + 3]  = "i";
-        phase4[ 9 * COLS + 4]  = "c";
-        phase4[ 9 * COLS + 5]  = 8'b0;
-        phase4[ 9 * COLS + 6]  = "d";
-        phase4[ 9 * COLS + 7]  = "i";
-        phase4[ 9 * COLS + 8]  = "a";
-        phase4[ 9 * COLS + 9]  = "g";
-        phase4[ 9 * COLS + 10] = "r";
-        phase4[ 9 * COLS + 11] = "a";
-        phase4[ 9 * COLS + 12] = "m";
-        phase4[ 9 * COLS + 13] = 8'b0;
-        phase4[ 9 * COLS + 14] = "o";
-        phase4[ 9 * COLS + 15] = "u";
-        phase4[ 9 * COLS + 16] = "t";
-        phase4[ 9 * COLS + 17] = 8'd46; 
-        phase4[ 9 * COLS + 18] = 8'b0;
-        phase4[ 9 * COLS + 19] = "t";
-        phase4[ 9 * COLS + 20] = "h";
-        phase4[ 9 * COLS + 21] = "e";
-        phase4[ 9 * COLS + 22] = 8'b0;
-        phase4[ 9 * COLS + 23] = "w";
-        phase4[ 9 * COLS + 24] = "i";
-        phase4[ 9 * COLS + 25] = "r";
-        phase4[ 9 * COLS + 26] = "e";
-        phase4[ 9 * COLS + 27] = "s";
+        phase5[ 9 * COLS + 0]  = "l";
+        phase5[ 9 * COLS + 1]  = "o";
+        phase5[ 9 * COLS + 2]  = "g";
+        phase5[ 9 * COLS + 3]  = "i";
+        phase5[ 9 * COLS + 4]  = "c";
+        phase5[ 9 * COLS + 5]  = 8'b0;
+        phase5[ 9 * COLS + 6]  = "d";
+        phase5[ 9 * COLS + 7]  = "i";
+        phase5[ 9 * COLS + 8]  = "a";
+        phase5[ 9 * COLS + 9]  = "g";
+        phase5[ 9 * COLS + 10] = "r";
+        phase5[ 9 * COLS + 11] = "a";
+        phase5[ 9 * COLS + 12] = "m";
+        phase5[ 9 * COLS + 13] = 8'b0;
+        phase5[ 9 * COLS + 14] = "o";
+        phase5[ 9 * COLS + 15] = "u";
+        phase5[ 9 * COLS + 16] = "t";
+        phase5[ 9 * COLS + 17] = 8'd46; 
+        phase5[ 9 * COLS + 18] = 8'b0;
+        phase5[ 9 * COLS + 19] = "t";
+        phase5[ 9 * COLS + 20] = "h";
+        phase5[ 9 * COLS + 21] = "e";
+        phase5[ 9 * COLS + 22] = 8'b0;
+        phase5[ 9 * COLS + 23] = "w";
+        phase5[ 9 * COLS + 24] = "i";
+        phase5[ 9 * COLS + 25] = "r";
+        phase5[ 9 * COLS + 26] = "e";
+        phase5[ 9 * COLS + 27] = "s";
 
-        phase4[10 * COLS + 0]  = "m";
-        phase4[10 * COLS + 1]  = "u";
-        phase4[10 * COLS + 2]  = "s";
-        phase4[10 * COLS + 3]  = "t";
-        phase4[10 * COLS + 4]  = 8'b0;
-        phase4[10 * COLS + 5]  = "b";
-        phase4[10 * COLS + 6]  = "e";
-        phase4[10 * COLS + 7]  = 8'b0;
-        phase4[10 * COLS + 8]  = "c";
-        phase4[10 * COLS + 9]  = "u";
-        phase4[10 * COLS + 10] = "t";
-        phase4[10 * COLS + 11] = 8'b0;
-        phase4[10 * COLS + 12] = "i";
-        phase4[10 * COLS + 13] = "n";
-        phase4[10 * COLS + 14] = 8'b0;
-        phase4[10 * COLS + 15] = "t";
-        phase4[10 * COLS + 16] = "h";
-        phase4[10 * COLS + 17] = "e";
-        phase4[10 * COLS + 18] = 8'b0;
-        phase4[10 * COLS + 19] = "o";
-        phase4[10 * COLS + 20] = "r";
-        phase4[10 * COLS + 21] = "d";
-        phase4[10 * COLS + 22] = "e";
-        phase4[10 * COLS + 23] = "r";
-        phase4[10 * COLS + 24] = 8'b0;
-        phase4[10 * COLS + 25] = "t";
-        phase4[10 * COLS + 26] = "h";
-        phase4[10 * COLS + 27] = "a";
-        phase4[10 * COLS + 28] = "t";
+        phase5[10 * COLS + 0]  = "m";
+        phase5[10 * COLS + 1]  = "u";
+        phase5[10 * COLS + 2]  = "s";
+        phase5[10 * COLS + 3]  = "t";
+        phase5[10 * COLS + 4]  = 8'b0;
+        phase5[10 * COLS + 5]  = "b";
+        phase5[10 * COLS + 6]  = "e";
+        phase5[10 * COLS + 7]  = 8'b0;
+        phase5[10 * COLS + 8]  = "c";
+        phase5[10 * COLS + 9]  = "u";
+        phase5[10 * COLS + 10] = "t";
+        phase5[10 * COLS + 11] = 8'b0;
+        phase5[10 * COLS + 12] = "i";
+        phase5[10 * COLS + 13] = "n";
+        phase5[10 * COLS + 14] = 8'b0;
+        phase5[10 * COLS + 15] = "t";
+        phase5[10 * COLS + 16] = "h";
+        phase5[10 * COLS + 17] = "e";
+        phase5[10 * COLS + 18] = 8'b0;
+        phase5[10 * COLS + 19] = "o";
+        phase5[10 * COLS + 20] = "r";
+        phase5[10 * COLS + 21] = "d";
+        phase5[10 * COLS + 22] = "e";
+        phase5[10 * COLS + 23] = "r";
+        phase5[10 * COLS + 24] = 8'b0;
+        phase5[10 * COLS + 25] = "t";
+        phase5[10 * COLS + 26] = "h";
+        phase5[10 * COLS + 27] = "a";
+        phase5[10 * COLS + 28] = "t";
 
-        phase4[11 * COLS + 0]  = "t";
-        phase4[11 * COLS + 1]  = "h";
-        phase4[11 * COLS + 2]  = "e";
-        phase4[11 * COLS + 3]  = 8'b0;
-        phase4[11 * COLS + 4]  = "p";
-        phase4[11 * COLS + 5]  = "r";
-        phase4[11 * COLS + 6]  = "o";
-        phase4[11 * COLS + 7]  = "p";
-        phase4[11 * COLS + 8]  = "a";
-        phase4[11 * COLS + 9]  = "g";
-        phase4[11 * COLS + 10] = "a";
-        phase4[11 * COLS + 11] = "t";
-        phase4[11 * COLS + 12] = "i";
-        phase4[11 * COLS + 13] = "o";
-        phase4[11 * COLS + 14] = "n";
-        phase4[11 * COLS + 15] = 8'b0;
-        phase4[11 * COLS + 16] = "d";
-        phase4[11 * COLS + 17] = "e";
-        phase4[11 * COLS + 18] = "l";
-        phase4[11 * COLS + 19] = "a";
-        phase4[11 * COLS + 20] = "y";
-        phase4[11 * COLS + 21] = 8'b0;
-        phase4[11 * COLS + 22] = "s";
-        phase4[11 * COLS + 23] = "e";
-        phase4[11 * COLS + 24] = "t";
-        phase4[11 * COLS + 25] = "s";
+        phase5[11 * COLS + 0]  = "t";
+        phase5[11 * COLS + 1]  = "h";
+        phase5[11 * COLS + 2]  = "e";
+        phase5[11 * COLS + 3]  = 8'b0;
+        phase5[11 * COLS + 4]  = "p";
+        phase5[11 * COLS + 5]  = "r";
+        phase5[11 * COLS + 6]  = "o";
+        phase5[11 * COLS + 7]  = "p";
+        phase5[11 * COLS + 8]  = "a";
+        phase5[11 * COLS + 9]  = "g";
+        phase5[11 * COLS + 10] = "a";
+        phase5[11 * COLS + 11] = "t";
+        phase5[11 * COLS + 12] = "i";
+        phase5[11 * COLS + 13] = "o";
+        phase5[11 * COLS + 14] = "n";
+        phase5[11 * COLS + 15] = 8'b0;
+        phase5[11 * COLS + 16] = "d";
+        phase5[11 * COLS + 17] = "e";
+        phase5[11 * COLS + 18] = "l";
+        phase5[11 * COLS + 19] = "a";
+        phase5[11 * COLS + 20] = "y";
+        phase5[11 * COLS + 21] = 8'b0;
+        phase5[11 * COLS + 22] = "s";
+        phase5[11 * COLS + 23] = "e";
+        phase5[11 * COLS + 24] = "t";
+        phase5[11 * COLS + 25] = "s";
 
-        phase4[12 * COLS + 0]  = "w";
-        phase4[12 * COLS + 1]  = "i";
-        phase4[12 * COLS + 2]  = "r";
-        phase4[12 * COLS + 3]  = "e";
-        phase4[12 * COLS + 4]  = "s";
-        phase4[12 * COLS + 5]  = 8'b0;
-        phase4[12 * COLS + 6]  = "t";
-        phase4[12 * COLS + 7]  = "o";
-        phase4[12 * COLS + 8]  = 8'b0;
-        phase4[12 * COLS + 9]  = "g";
-        phase4[12 * COLS + 10] = "r";
-        phase4[12 * COLS + 11] = "o";
-        phase4[12 * COLS + 12] = "u";
-        phase4[12 * COLS + 13] = "n";
-        phase4[12 * COLS + 14] = "d";
-        phase4[12 * COLS + 15] = 8'd46; 
+        phase5[12 * COLS + 0]  = "w";
+        phase5[12 * COLS + 1]  = "i";
+        phase5[12 * COLS + 2]  = "r";
+        phase5[12 * COLS + 3]  = "e";
+        phase5[12 * COLS + 4]  = "s";
+        phase5[12 * COLS + 5]  = 8'b0;
+        phase5[12 * COLS + 6]  = "t";
+        phase5[12 * COLS + 7]  = "o";
+        phase5[12 * COLS + 8]  = 8'b0;
+        phase5[12 * COLS + 9]  = "g";
+        phase5[12 * COLS + 10] = "r";
+        phase5[12 * COLS + 11] = "o";
+        phase5[12 * COLS + 12] = "u";
+        phase5[12 * COLS + 13] = "n";
+        phase5[12 * COLS + 14] = "d";
+        phase5[12 * COLS + 15] = 8'd46; 
 
-        phase4[14 * COLS + 0]  = "g";
-        phase4[14 * COLS + 1]  = "o";
-        phase4[14 * COLS + 2]  = "o";
-        phase4[14 * COLS + 3]  = "d";
-        phase4[14 * COLS + 4]  = 8'b0;
-        phase4[14 * COLS + 5]  = "l";
-        phase4[14 * COLS + 6]  = "u";
-        phase4[14 * COLS + 7]  = "c";
-        phase4[14 * COLS + 8]  = "k";
-        phase4[14 * COLS + 9]  = 8'd46; 
-        phase4[14 * COLS + 10] = 8'd46; 
-        phase4[14 * COLS + 11] = 8'd46;  
+        phase5[14 * COLS + 0]  = "g";
+        phase5[14 * COLS + 1]  = "o";
+        phase5[14 * COLS + 2]  = "o";
+        phase5[14 * COLS + 3]  = "d";
+        phase5[14 * COLS + 4]  = 8'b0;
+        phase5[14 * COLS + 5]  = "l";
+        phase5[14 * COLS + 6]  = "u";
+        phase5[14 * COLS + 7]  = "c";
+        phase5[14 * COLS + 8]  = "k";
+        phase5[14 * COLS + 9]  = 8'd46; 
+        phase5[14 * COLS + 10] = 8'd46; 
+        phase5[14 * COLS + 11] = 8'd46;  
     end
 
     // ******************************************
@@ -1194,7 +1399,8 @@ module phase_text_render (
                     end 
                 end
                 4'd3: phase_no <= 4'd4;                 // phase 3 -> phase 4
-                default: phase_no <= 4'd0;              // phase 4 -> start
+                4'd4: phase_no <= 4'd5;                 // phase 4 -> phase 5
+                default: phase_no <= 4'd0;             
             endcase
         end
     end
@@ -1296,10 +1502,10 @@ module phase_text_render (
     end
 
     // stage 2: synchronous reads
-    // logic [7:0] start_q, phase1_q, phase2_q, phase3_q, phase4_q;   // replaces the old declaration
+    // logic [7:0] start_q, phase1_q, phase2_q, phase3_q, phase4_q, phase5_q;   // replaces the old declaration
     // logic [IDX_W-1:0] idx_q;
     // logic [5:0] hit1_q, hit2_q;   // pre-decoded: idx matches slot i, letter 1 / letter 2
-    logic [7:0] start_q, phase1_q, phase2_q, phase3_q, phase4_q;
+    logic [7:0] start_q, phase1_q, phase2_q, phase3_q, phase4_q, phase5_q;
     logic [3:0] row_q, col_q;
     logic       ov_en_q;
     logic [7:0] ov_code_q;
@@ -1310,6 +1516,7 @@ module phase_text_render (
         phase2_q <= phase2[idx_r];
         phase3_q <= phase3[idx_r];
         phase4_q <= phase4[idx_r];
+        phase5_q <= phase5[idx_r];
         // idx_q    <= idx_r;
         row_q    <= row_r;
         col_q    <= col_r;
@@ -1333,7 +1540,9 @@ module phase_text_render (
             4'd1:    char_code_d = phase1_q;
             4'd2:    char_code_d = phase2_q;
             4'd3:    char_code_d = phase3_q;
-            default: char_code_d = phase4_q;
+            4'd4:    char_code_d = phase4_q;
+            4'd5:    char_code_d = phase5_q;
+            default: char_code_d = phase5_q;
         endcase
 
         // guess letters only exist on the phase 2 screen (ov_en_q is only set there)
