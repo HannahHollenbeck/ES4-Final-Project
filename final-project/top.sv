@@ -18,6 +18,7 @@ module top(
     output logic show_mistake,
     output logic phase1_led,
     output logic phase3_led,
+    output logic phase4_led,
     output logic defused_led,
 
     // phase 4 -- 7 total
@@ -239,7 +240,8 @@ module top(
     assign mistake2_led = (mistake_count == 2);
 
     assign phase1_led = (state == PHASE_3 || state == PHASE_4 ||state == PHASE_5 || state == DEFUSED);
-    assign phase3_led = (state == PHASE_5 || state == DEFUSED);
+    assign phase3_led = (state == PHASE_4 || state == PHASE_5 || state == DEFUSED);
+    assign phase4_led = (state == PHASE_5 || state == DEFUSED);
     assign defused_led = (state == DEFUSED);
     
 endmodule

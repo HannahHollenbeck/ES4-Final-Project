@@ -9,7 +9,8 @@ set_io -pullup yes input_morse_button 35
 set_io show_mistake 20
 set_io phase1_led 34
 set_io phase3_led 37
-set_io defused_led 31
+set_io phase4_led 31
+set_io defused_led 36
 
 set_io NES_data_in 2
 set_io NES_latch_q 46
