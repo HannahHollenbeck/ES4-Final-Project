@@ -7,7 +7,7 @@ module play_morse(
     output logic led
 );
 
-    localparam int CYCLES_PER_UNIT = 3_600_000; // unit = 0.2 seconds
+    localparam int CYCLES_PER_UNIT = 3_600_000; // how many clock cycles to play each morse unit
     localparam int ADDR_WIDTH = 7; 
     localparam int N_WORDS = 65;
 
@@ -35,6 +35,7 @@ module play_morse(
     logic [ADDR_WIDTH - 1:0] address_counter = 0;
     logic rom_data;
 
+    // read from stored morse code ("prof?")
     morse_ROM u_rom (.clk, .addr(address_counter), .data(rom_data));
 
     always_ff @(posedge clk) begin
@@ -53,12 +54,14 @@ module play_morse(
         end
 
         else begin
+            // if we have reached the correct number of cycles to play the next morse unit
             if (fast_counter == CYCLES_PER_UNIT - 1) begin
                 fast_counter <= '0;
                 if (address_counter == N_WORDS - 1) begin
                     // done playing morse
                     playing <= 0;
                 end else
+                    // otherwise increment address to read from
                     address_counter <= address_counter + 1;
             end else
                 fast_counter <= fast_counter + 1;

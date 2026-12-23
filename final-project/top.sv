@@ -1,25 +1,14 @@
 module top(
     input logic start,
-    output logic mistake1_led,
-    output logic mistake2_led,
 
     // phase 1
     input logic midi_rx, // for phase1 MIDI input
-    // input logic active, // temporary
     output logic audio, // for speaker for MIDI sound and fail/success sound
-    
-    // phase 2
 
     // phase 3
     input logic play_morse_button,
     input logic input_morse_button,
     output logic morse_led,
-
-    output logic show_mistake,
-    output logic phase1_led,
-    output logic phase3_led,
-    output logic phase4_led,
-    output logic defused_led,
 
     // phase 4 -- 7 total
     input  logic       NES_data_in,      // NES - controller input
@@ -30,9 +19,17 @@ module top(
     // output logic       armed,  
 
     // phase 5
-    input logic [7:0] p5_wires
+    input logic [7:0] p5_wires,
 
+    // other output LEDs
+    output logic mistake1_led,
+    output logic mistake2_led,
+    output logic phase1_led,
+    output logic phase3_led,
+    output logic phase4_led,
+    output logic defused_led
 );
+    // clock logic
     logic clk;
     /* verilator lint_off PINMISSING */
     SB_HFOSC #(.CLKHF_DIV("0b10")) osc (
@@ -40,18 +37,12 @@ module top(
     );
     /* verilator lint_on PINMISSING */
 
-    /***************************** DEBOUNCING ******************************/
+    // start button logic
     logic [7:0] start_metastable, start_sync, start_use;
     logic debouncing, debounce_read;
     logic [16:0] debounce_count;
     
     always_ff @(posedge clk) begin
-        // if (reset) begin
-        //     start_metastable <= 8'b1111_1111;
-        //     start_sync <= 8'b1111_1111;
-        //     start_use <= 8'b1111_1111;
-        //     debounce_count <= 0;
-        // end else 
         begin 
             start_metastable <= start;
             start_sync <= start_metastable;
@@ -63,18 +54,16 @@ module top(
     
                 // if at debounce threshhold
                 if (debounce_count == 17'b1_1111_1111_1111_1111) begin
-                    // set the wires to use to what we have
                     // reset debouncing
                     start_use <= start_sync;
                     debounce_count <= 0;
                 end
             end else begin
-                // in this case the synced wires equals the desired wires, early stopping
+                // early stopping
                 debounce_count <= 0;
             end
         end 
     end
-    /***********************************************************************/
 
     logic start_prev;
     logic start_pulse;
@@ -90,7 +79,7 @@ module top(
     typedef enum logic [7:0] {
         START    = 8'b0000_0001, 
         PHASE_1  = 8'b0000_0010, 
-        PHASE_2  = 8'b0000_0100, 
+        PHASE_2  = 8'b0000_0100, // unused
         PHASE_3  = 8'b0000_1000, 
         PHASE_4  = 8'b0001_0000, 
         PHASE_5  = 8'b0010_0000, 
@@ -116,13 +105,6 @@ module top(
                     nextstate = EXPLODED;
                 end
             end
-            // PHASE_2: begin 
-            //     if (success2) begin
-            //         nextstate = PHASE_3;
-            //     end else if (explode) begin
-            //         nextstate = EXPLODED;
-            //     end
-            // end
             PHASE_3: begin 
                 if (success3) begin
                     nextstate = PHASE_4;
@@ -133,9 +115,7 @@ module top(
             PHASE_4: begin 
                 if (success4) begin
                     nextstate = PHASE_5;
-                end // else if (explode) begin
-                //     nextstate = EXPLODED;
-                // end
+                end
             end
             PHASE_5: begin
                 if (success5) begin
@@ -144,6 +124,8 @@ module top(
                     nextstate = EXPLODED;
                 end
              end
+            
+            // wait until start button has been pressed again to reset (for both exploded and defused)
             EXPLODED: begin 
                if (start_pulse) begin
                     nextstate = START;
@@ -162,7 +144,7 @@ module top(
 
     // keeps track of mistake count
     always_comb begin
-        mistake_all = trigger1 || trigger3 || trigger5; // || trigger2 || trigger3... etc
+        mistake_all = trigger1 || trigger3 || trigger5;
     end
     always_ff @(negedge clk) begin
         if (mistake_all) begin
@@ -172,13 +154,13 @@ module top(
         end
     end
 
+    // keeps track of whether each phase was successful
     logic success1;
     logic success3;
     logic success4;
     logic success5;
 
-    
-
+    // phase logic
     phase1 phase1(
         .active(state == PHASE_1),
         .exploded(state == EXPLODED),
@@ -222,20 +204,8 @@ module top(
         .mistake_trigger(trigger5)
     );
 
-    assign mistake_trigger = mistake_all;
-    // hold show_mistake high for ~2^20 clocks after each mistake pulse
-    logic [20:0] curr = '0;
-    always_ff @(posedge clk) begin
-        if (mistake_trigger) begin
-            show_mistake <= 1'b1;
-            curr         <= '0;
-        end else if (show_mistake) begin
-            if (curr[20]) show_mistake <= 1'b0;
-            else          curr <= curr + 21'd1;
-        end
-    end
-
-    assign explode = (mistake_count == 3);
+    // phase complete / mistake LED logic
+    assign explode = (mistake_count == 3); // explode after reaching 3 mistakes
     assign mistake1_led = (mistake_count == 1 || mistake_count == 2);
     assign mistake2_led = (mistake_count == 2);
 

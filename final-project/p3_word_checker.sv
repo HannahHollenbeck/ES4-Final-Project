@@ -8,6 +8,7 @@ module word_checker(
     output logic word_correct
 );
 
+    // correct word
     localparam int TARGET_LEN = 5;
     localparam logic [8 * TARGET_LEN - 1:0] TARGET = "MARCO";
 
@@ -25,12 +26,17 @@ module word_checker(
             mismatch <= 0;
         end else
             if (char_ready) begin
+                // if we are past the correct number of characters
+                // or if the character inputted is incorrect
+                // set mismatch to 1 (no longer need to care about index)
                 if (index >= TARGET_LEN || character != symbol_to_compare) 
                     mismatch <= 1;
+                // otherwise, move the current index forward
                 if (index <= TARGET_LEN)
                     index <= index + 1;
             end
     end
 
+    // if no mismatches and number of characters is correct, word is correct
     assign word_correct = !mismatch && (index == TARGET_LEN);
 endmodule

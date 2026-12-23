@@ -57,14 +57,16 @@ module parse_morse_input(
     logic [2:0] index = 0; // index of morse symbol within character
     logic letter_sent = 0; // check if at least one letter has been sent before ending word
 
-    logic released;
-    logic letter_end;
-    logic word_end;
-    logic button_change;
-    logic overflow = 0;
+    logic released; // has button just been released
+    logic letter_end; // have we reached the end of a letter
+    logic word_end; // have we reached the end of a word
+    logic button_change; // has the button state been changed (i.e. pressed -> released or vice versa)
+    logic overflow = 0; // every morse character has 5 units, has the user inputted more than that
 
     assign released = !button_use && button_prev;
     assign button_change = button_use != button_prev;
+
+    // dependent on whether user has released button for correct amount of time
     assign letter_end = slow_clk && !button_use && (last_input_counter == END_LETTER_UNITS - 1) && index != 0;
     assign word_end = slow_clk && !button_use && (last_input_counter == END_WORD_UNITS - 1) && letter_sent;
 
@@ -100,7 +102,7 @@ module parse_morse_input(
 
             // user finishes inputting a letter
             if (letter_end) begin
-                morse_letter_out <= overflow ? 0 : morse_data;
+                morse_letter_out <= overflow ? 0 : morse_data; // if overflow: BAD (no character is all dashes)
                 letter_done <= 1;
                 morse_data <= 0;
                 index <= 0;

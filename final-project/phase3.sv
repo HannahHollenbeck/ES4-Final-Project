@@ -10,8 +10,8 @@ module phase3(
     output logic mistake_trigger
 );
 
-    localparam int TIME_BETWEEN_ATTEMPTS = 12_000_000;  // 1 seconds
-    localparam int FLASH_LETTER_DONE_TIME = 12_000_000;  // 1 second
+    localparam int TIME_BETWEEN_ATTEMPTS = 12_000_000;
+    localparam int FLASH_LETTER_DONE_TIME = 12_000_000;  // how long the LED flashes when a letter is done
 
     typedef enum logic [1:0] {INPUT, PLAY, DONE} statetype;
     statetype state = PLAY;
@@ -50,7 +50,8 @@ module phase3(
         .char_ready(letter_done && state == INPUT), 
         .word_correct
     );
-
+    
+    // state logic
     always_comb begin
         nextstate = state;
         if (active && !reset) begin
@@ -97,6 +98,7 @@ module phase3(
         end
     end
 
+    // either play morse code or flash when letter is done
     assign morse_led = active && ((state == PLAY) ? play_led : (flash_timer != 0));
 
     // phase controls their trigger
