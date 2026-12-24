@@ -1,4 +1,4 @@
-module encoder_to_seg7 (
+module encoder_to_digit (
     input  logic       clk,
     input  logic       pinA,
     input  logic       pinB,

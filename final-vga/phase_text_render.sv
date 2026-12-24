@@ -1489,11 +1489,11 @@ module phase_text_render (
         ov_code_c = 8'd0;
         clr_c     = 6'b111111;      // default: white
         if (phase_no == 4'd2 && ov_hit) begin
-            if (ov_slot < attempt_no) begin                         // saved guess
+            if ({1'b0, ov_slot} < attempt_no) begin                         // saved guess
                 ov_en_c   = 1'b1;
                 ov_code_c = ov_second ? all_dig2[ov_slot] : all_dig1[ov_slot];
                 clr_c     = ov_second ? sav_col2[ov_slot] : sav_col1[ov_slot];
-            end else if (ov_slot == attempt_no) begin               // live guess
+            end else if ({1'b0, ov_slot} == attempt_no) begin               // live guess
                 ov_en_c   = 1'b1;
                 ov_code_c = ov_second ? letter2 : letter1;
                 if (btn_pressed) clr_c = ov_second ? col2_now : col1_now;   // live color while held
@@ -1676,30 +1676,16 @@ module phase_text_render (
         counter <= counter + 1;
     end
 
-    // right rotary encoder
-    encoder_to_seg7 right_encoder (
-        .clk(clk),
-        .pinA(pinA1), 
-        .pinB(pinB1), 
-        .digit(digit1)
-    ); 
-
-    digit_to_letter right_letter (
-        .digit(digit1), 
-        .letter(letter1)
-    );
-
-    // left rotary encoder
-    encoder_to_seg7 left_encoder (
-        .clk(clk),
-        .pinA(pinA2), 
-        .pinB(pinB2), 
-        .digit(digit2)
-    ); 
-
-    digit_to_letter left_letter (
-        .digit(digit2), 
-        .letter(letter2)
+    phase2 U_phase2 (
+        .clk(clk), 
+        .pinA1(pinA1), 
+        .pinB1(pinB1), 
+        .pinA2(pinA2), 
+        .pinB2(pinB2), 
+        .digit1(digit1), 
+        .letter1(letter1), 
+        .digit2(digit2), 
+        .letter2(letter2)
     );
     
     always_comb begin 
